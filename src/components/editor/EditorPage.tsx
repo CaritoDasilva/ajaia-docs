@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import type { DocumentDetail } from "@/lib/contracts";
+import type { DocumentDetail, User } from "@/lib/contracts";
 import { ApiClientError, api } from "@/components/api-client";
 import { DocumentEditor } from "./DocumentEditor";
+import { SharePanel } from "./SharePanel";
 import { discardSaver, peekSaver } from "./autosaver";
 import styles from "./editor.module.css";
 
@@ -30,6 +31,12 @@ export function EditorPage({ id }: { id: string }) {
     setRevision((n) => n + 1);
   }, [id]);
 
+  const setSharedWith = useCallback((sharedWith: User[]) => {
+    setLoad((current) =>
+      current.state === "ready" ? { state: "ready", detail: { ...current.detail, sharedWith } } : current,
+    );
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     api<DocumentDetail>(`/api/documents/${encodeURIComponent(id)}`, { cache: "no-store" })
@@ -49,7 +56,7 @@ export function EditorPage({ id }: { id: string }) {
 
   return (
     <main>
-      <p>
+      <div className={`row spread ${styles.header}`}>
         <Link
           href="/"
           onClick={(event) => {
@@ -62,7 +69,8 @@ export function EditorPage({ id }: { id: string }) {
         >
           &larr; All documents
         </Link>
-      </p>
+        {load.state === "ready" && <SharePanel detail={load.detail} onSharedWith={setSharedWith} />}
+      </div>
       {load.state === "loading" && <p className="muted">Loading document...</p>}
       {load.state === "not_found" && (
         <div className="card">

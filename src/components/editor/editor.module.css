@@ -6,3 +6,6 @@
 .content pre { white-space: pre-wrap; }
 .title { display: block; width: 100%; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
 .status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 32px; margin: 0 0 8px; }
+.header { margin-bottom: 12px; }
+.header p { margin: 0; }
+.share { flex-basis: 100%; margin: 0; }
