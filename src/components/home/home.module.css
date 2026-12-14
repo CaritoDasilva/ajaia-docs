@@ -16,6 +16,22 @@
   font-size: 18px;
 }
 
+.section {
+  margin-bottom: 24px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .note {
   margin: 0 0 8px;
   color: var(--muted);

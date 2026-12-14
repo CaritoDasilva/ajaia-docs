@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { User } from "@/lib/contracts";
 import { api, ApiClientError } from "@/components/api-client";
+import { DocumentLists } from "./DocumentLists";
 import { UserSwitcher } from "./UserSwitcher";
 import styles from "./home.module.css";
 
@@ -46,7 +47,11 @@ export function HomeView() {
         users={session.users}
         onSwitch={(user) => setSession((current) => (current ? { ...current, user } : current))}
       />
-      {!session.user && <p className="muted">Choose a user to see documents.</p>}
+      {session.user ? (
+        <DocumentLists key={session.user.id} />
+      ) : (
+        <p className="muted">Choose a user to see documents.</p>
+      )}
     </>
   );
 }
