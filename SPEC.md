@@ -1,6 +1,6 @@
 # SPEC: Ajaia Docs (lightweight collaborative document editor)
 
-Status: DRAFT, waiting for Owner approval. Owner: Carolina Da Silva Hernandez.
+Status: APPROVED for build (2026-12-14). Owner: Carolina Da Silva Hernandez.
 
 ## 1. Product slice
 A small team member writes a document, brings in an existing file, and gives a teammate access.
@@ -103,3 +103,31 @@ Never cut: server-side access checks, persistence in production, the Owner runni
 | Autosave loses the last keystrokes | Save on leave, visible status, test by closing right after typing |
 | Editor HTML from a file injects script | Convert through the editor schema, which drops unknown tags; test it |
 | Reviewers edit the shared demo data | Say so in README; seeded users are public on purpose |
+
+## 8. Frozen contracts (story split)
+Code: `src/lib/contracts.ts`, `src/lib/editor/extensions.ts`, `src/lib/{db,http,session,store}.ts`, `src/components/api-client.ts`, `ShareDialogProps`.
+
+| Route | Success | Error codes |
+|---|---|---|
+| POST /api/documents `{title?}` | 201 `{id}` | unauthenticated, invalid_input |
+| GET /api/documents | 200 `DocumentList`, newest first | unauthenticated |
+| GET /api/documents/:id | 200 `DocumentDetail` | not_found |
+| PATCH /api/documents/:id | 200 `DocumentDetail` | not_found, invalid_input, version_conflict (409) |
+| DELETE /api/documents/:id | 204 | not_found, forbidden |
+| PUT / DELETE /api/documents/:id/shares/:userId | 204, idempotent | not_found, forbidden, invalid_share (400: unknown user or the owner) |
+| POST /api/import, multipart field `file` | 201 `{id}` | unauthenticated, no_file (400), empty_file (400), too_large (413), unsupported_type (415), unreadable_file (400) |
+
+UI routes: `/` (home), `/documents/:id` (editor).
+
+## 9. Territory map
+| Story | Owns | Model | Tier |
+|---|---|---|---|
+| A access and documents API | src/lib/access.ts, src/lib/documents.ts, src/app/api/documents/**, tests/documents/** | Sonnet | 0 |
+| B file import | src/lib/import/**, src/app/api/import/**, tests/import/** | Haiku | 0 |
+| C home and share dialog | src/app/page.tsx, src/components/home/**, src/components/share/** | Haiku | 0 |
+| D editor | src/app/documents/**, src/components/editor/** | Sonnet | 0 |
+
+Only the lead edits SPEC.md, contracts, package.json and globals.css, so no two agents touch one file.
+
+## 10. Progress (lead copies it from the story boards)
+- S0 skeleton and contracts: done, checked by AI only. Not deployed yet.

@@ -1,7 +1,7 @@
 # Traceability (requirements <-> design)
 
-Status: blocked (pending Owner approval)
-Owner approval: no
+Status: approved
+Owner approval: yes (2026-12-14, story split)
 
 | Requirement (assignment) | Design decision | Story | AC | Test | State |
 |---|---|---|---|---|---|
