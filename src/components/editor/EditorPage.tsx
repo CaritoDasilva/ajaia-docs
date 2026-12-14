@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { DocumentDetail } from "@/lib/contracts";
 import { ApiClientError, api } from "@/components/api-client";
 import { DocumentEditor } from "./DocumentEditor";
-import { peekSaver } from "./autosaver";
+import { discardSaver, peekSaver } from "./autosaver";
 import styles from "./editor.module.css";
 
 type Load =
@@ -16,10 +16,19 @@ type Load =
 export function EditorPage({ id }: { id: string }) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [revision, setRevision] = useState(0); // a new number rebuilds the editor
   const retry = useCallback(() => {
     setLoad({ state: "loading" });
     setAttempt((n) => n + 1);
   }, []);
+
+  // Fetch first and only then drop the unsaved text, so a failed reload loses nothing.
+  const reload = useCallback(async () => {
+    const detail = await api<DocumentDetail>(`/api/documents/${encodeURIComponent(id)}`, { cache: "no-store" });
+    discardSaver(id);
+    setLoad({ state: "ready", detail });
+    setRevision((n) => n + 1);
+  }, [id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,7 +80,7 @@ export function EditorPage({ id }: { id: string }) {
           </button>
         </div>
       )}
-      {load.state === "ready" && <DocumentEditor key={attempt} detail={load.detail} />}
+      {load.state === "ready" && <DocumentEditor key={revision} detail={load.detail} onReload={reload} />}
     </main>
   );
 }

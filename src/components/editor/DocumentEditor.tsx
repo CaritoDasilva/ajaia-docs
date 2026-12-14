@@ -4,12 +4,18 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EMPTY_DOC, type DocNode, type DocumentDetail } from "@/lib/contracts";
 import { editorExtensions } from "@/lib/editor/extensions";
 import { openSaver } from "./autosaver";
+import { ConflictNotice } from "./ConflictNotice";
 import { SaveStatus } from "./SaveStatus";
 import { TitleInput } from "./TitleInput";
 import { Toolbar } from "./Toolbar";
 import styles from "./editor.module.css";
 
-export function DocumentEditor({ detail }: { detail: DocumentDetail }) {
+type Props = {
+  detail: DocumentDetail;
+  onReload: () => Promise<void>; // replaces the unsaved text with the latest saved version
+};
+
+export function DocumentEditor({ detail, onReload }: Props) {
   // Content this version of the app cannot read must never be saved back: saving would drop it.
   const [unreadable, setUnreadable] = useState(false);
   const [saver] = useState(() => openSaver(detail.id, detail));
@@ -58,19 +64,25 @@ export function DocumentEditor({ detail }: { detail: DocumentDetail }) {
     editorProps: { attributes: { class: styles.content, "aria-label": "Document text" } },
   });
 
+  const conflict = save.status === "conflict";
+  useEffect(() => {
+    editor?.setEditable(!conflict, false);
+  }, [editor, conflict]);
+
   if (!editor) return <p className="muted">Loading editor...</p>;
 
   return (
     <>
-      <TitleInput value={title} readOnly={false} onChange={setTitle} onCommit={commitTitle} />
+      <TitleInput value={title} readOnly={conflict} onChange={setTitle} onCommit={commitTitle} />
       {unreadable ? (
         <p className="error" role="alert">
           Part of this document cannot be shown, so editing is turned off to keep it safe.
         </p>
       ) : (
         <>
+          {conflict && <ConflictNotice onReload={onReload} />}
           <SaveStatus state={save} onRetry={() => void saver.flush()} />
-          <Toolbar editor={editor} disabled={false} />
+          <Toolbar editor={editor} disabled={conflict} />
           <EditorContent editor={editor} />
         </>
       )}
