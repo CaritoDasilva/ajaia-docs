@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { DocumentDetail } from "@/lib/contracts";
 import { ApiClientError, api } from "@/components/api-client";
 import { DocumentEditor } from "./DocumentEditor";
+import { peekSaver } from "./autosaver";
 import styles from "./editor.module.css";
 
 type Load =
@@ -40,7 +41,18 @@ export function EditorPage({ id }: { id: string }) {
   return (
     <main>
       <p>
-        <Link href="/">&larr; All documents</Link>
+        <Link
+          href="/"
+          onClick={(event) => {
+            const status = peekSaver(id)?.getState().status;
+            const stuck = status === "error" || status === "conflict";
+            if (stuck && !window.confirm("Your latest changes are not saved. Leave this page anyway?")) {
+              event.preventDefault();
+            }
+          }}
+        >
+          &larr; All documents
+        </Link>
       </p>
       {load.state === "loading" && <p className="muted">Loading document...</p>}
       {load.state === "not_found" && (
