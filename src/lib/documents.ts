@@ -1,7 +1,7 @@
 // Document operations. Every function that takes a userId enforces access itself.
 import type { Client, Row } from "@libsql/client";
 import type { z } from "zod";
-import { CAN_ACCESS, notFound, requireRole } from "./access";
+import { CAN_ACCESS, notFound, requireOwner, requireRole } from "./access";
 import type { DocumentDetail, DocumentList, DocumentSummary, patchDocumentSchema } from "./contracts";
 import { HttpError } from "./http";
 
@@ -86,4 +86,20 @@ export async function updateDocument(
   if (rows[0]) return toDetail(db, rows[0], userId);
   await requireRole(db, documentId, userId); // no access: 404. Otherwise the version was stale.
   throw new HttpError(409, "version_conflict", "Someone saved a newer version. Reload to see it.");
+}
+
+/** Owner only. The shares and the document go in one transaction. */
+export async function deleteDocument(db: Client, documentId: string, userId: string): Promise<void> {
+  await requireOwner(db, documentId, userId);
+  await db.batch(
+    [
+      {
+        sql: `DELETE FROM shares WHERE document_id IN
+              (SELECT id FROM documents WHERE id = ? AND owner_id = ?)`,
+        args: [documentId, userId],
+      },
+      { sql: "DELETE FROM documents WHERE id = ? AND owner_id = ?", args: [documentId, userId] },
+    ],
+    "write",
+  );
 }

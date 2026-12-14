@@ -1,7 +1,7 @@
 import { requireRole } from "@/lib/access";
 import { patchDocumentSchema } from "@/lib/contracts";
 import { getDb } from "@/lib/db";
-import { getDocument, updateDocument } from "@/lib/documents";
+import { deleteDocument, getDocument, updateDocument } from "@/lib/documents";
 import { errorResponse, parseJson } from "@/lib/http";
 import { requireUser } from "@/lib/session";
 
@@ -26,6 +26,18 @@ export async function PATCH(request: Request, { params }: Context) {
     await requireRole(db, id, user.id); // before reading the body: outsiders learn nothing
     const patch = await parseJson(request, patchDocumentSchema);
     return Response.json(await updateDocument(db, id, user.id, patch));
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+export async function DELETE(request: Request, { params }: Context) {
+  try {
+    const db = await getDb();
+    const user = await requireUser(db, request);
+    const { id } = await params;
+    await deleteDocument(db, id, user.id);
+    return new Response(null, { status: 204 });
   } catch (error) {
     return errorResponse(error);
   }
