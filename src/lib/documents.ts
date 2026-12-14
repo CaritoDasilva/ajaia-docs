@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { CAN_ACCESS, notFound, requireOwner, requireRole } from "./access";
 import type { DocumentDetail, DocumentList, DocumentSummary, patchDocumentSchema } from "./contracts";
 import { HttpError } from "./http";
+import { findUser } from "./session";
 
 const SELECT = `SELECT documents.*, users.name AS owner_name
   FROM documents JOIN users ON users.id = documents.owner_id`;
@@ -102,4 +103,30 @@ export async function deleteDocument(db: Client, documentId: string, userId: str
     ],
     "write",
   );
+}
+
+/** Access first, so only the owner can learn whether a target user exists. */
+async function requireShareTarget(db: Client, documentId: string, userId: string, targetId: string) {
+  await requireOwner(db, documentId, userId);
+  if (targetId === userId || !(await findUser(db, targetId))) {
+    throw new HttpError(400, "invalid_share", "Choose another person to share with");
+  }
+}
+
+export async function addShare(db: Client, documentId: string, userId: string, targetId: string): Promise<void> {
+  await requireShareTarget(db, documentId, userId, targetId);
+  await db.execute({
+    // Selecting from documents leaves no orphan share if the document was just deleted.
+    sql: `INSERT OR IGNORE INTO shares (document_id, user_id, created_at)
+          SELECT id, ?, ? FROM documents WHERE id = ? AND owner_id = ?`,
+    args: [targetId, new Date().toISOString(), documentId, userId],
+  });
+}
+
+export async function removeShare(db: Client, documentId: string, userId: string, targetId: string): Promise<void> {
+  await requireShareTarget(db, documentId, userId, targetId);
+  await db.execute({
+    sql: "DELETE FROM shares WHERE document_id = ? AND user_id = ?",
+    args: [documentId, targetId],
+  });
 }
