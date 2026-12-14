@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { DocumentDetail } from "@/lib/contracts";
 import { ApiClientError, api } from "@/components/api-client";
+import { DocumentEditor } from "./DocumentEditor";
 import styles from "./editor.module.css";
 
 type Load =
@@ -58,7 +59,7 @@ export function EditorPage({ id }: { id: string }) {
           </button>
         </div>
       )}
-      {load.state === "ready" && <h1 className={styles.heading}>{load.detail.title}</h1>}
+      {load.state === "ready" && <DocumentEditor key={attempt} detail={load.detail} />}
     </main>
   );
 }
