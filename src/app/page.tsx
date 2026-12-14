@@ -1,3 +1,9 @@
+import { HomeView } from "@/components/home/HomeView";
+
 export default function Home() {
-  return <main><h1>Ajaia Docs</h1></main>;
+  return (
+    <main>
+      <HomeView />
+    </main>
+  );
 }
