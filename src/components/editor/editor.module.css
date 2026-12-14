@@ -4,3 +4,4 @@
 .content { min-height: 360px; padding: 16px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; line-height: 1.55; overflow-wrap: anywhere; }
 .content ul, .content ol { padding-left: 24px; }
 .content pre { white-space: pre-wrap; }
+.title { display: block; width: 100%; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
