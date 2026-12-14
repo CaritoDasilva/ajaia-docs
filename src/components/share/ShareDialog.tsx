@@ -1,6 +1,8 @@
 "use client";
-// Contract stub. Story C replaces the body and keeps the props.
+import { useState } from "react";
 import type { User } from "@/lib/contracts";
+import { api, ApiClientError } from "@/components/api-client";
+import styles from "./share.module.css";
 
 export type ShareDialogProps = {
   documentId: string;
@@ -9,6 +11,67 @@ export type ShareDialogProps = {
   onChange: () => void; // called after access was granted or removed
 };
 
-export function ShareDialog(_props: ShareDialogProps) {
-  return null;
+export function ShareDialog({ documentId, users, sharedWith, onChange }: ShareDialogProps) {
+  const [busyUserId, setBusyUserId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const sharedIds = new Set(sharedWith.map((user) => user.id));
+
+  async function changeAccess(user: User, grant: boolean) {
+    setBusyUserId(user.id);
+    setError(null);
+    try {
+      const url = `/api/documents/${encodeURIComponent(documentId)}/shares/${encodeURIComponent(user.id)}`;
+      await api<void>(url, { method: grant ? "PUT" : "DELETE" });
+      onChange();
+    } catch (e) {
+      setError(
+        e instanceof ApiClientError
+          ? e.message
+          : grant
+            ? `Could not give ${user.name} access. Try again.`
+            : `Could not remove ${user.name}'s access. Try again.`,
+      );
+    } finally {
+      setBusyUserId(null);
+    }
+  }
+
+  return (
+    <div className={styles.body}>
+      <p className="muted">
+        People with access can read and edit this document. They cannot share it or delete it.
+      </p>
+      {users.length === 0 ? (
+        <p className="muted">There are no other users to share with.</p>
+      ) : (
+        <ul className={styles.list} aria-label="Teammates">
+          {users.map((user) => {
+            const hasAccess = sharedIds.has(user.id);
+            const busy = busyUserId === user.id;
+            return (
+              <li key={user.id} className={styles.row}>
+                <span>
+                  <span className={styles.name}>{user.name}</span>
+                  <span className="muted"> {user.email}</span>
+                </span>
+                <span className={styles.actions}>
+                  <span className="muted">{hasAccess ? "Can edit" : "No access"}</span>
+                  {hasAccess ? (
+                    <button type="button" disabled={busy} onClick={() => void changeAccess(user, false)}>
+                      {busy ? "Removing…" : "Remove access"}
+                    </button>
+                  ) : (
+                    <button type="button" className="primary" disabled={busy} onClick={() => void changeAccess(user, true)}>
+                      {busy ? "Giving access…" : "Give access"}
+                    </button>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {error && <p className="error" role="alert">{error}</p>}
+    </div>
+  );
 }
