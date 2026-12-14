@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { User } from "@/lib/contracts";
 import { api, ApiClientError } from "@/components/api-client";
 import { DocumentLists } from "./DocumentLists";
+import { ImportControl } from "./ImportControl";
 import { NewDocumentButton } from "./NewDocumentButton";
 import { UserSwitcher } from "./UserSwitcher";
 import styles from "./home.module.css";
@@ -50,8 +51,9 @@ export function HomeView() {
       />
       {session.user ? (
         <>
-          <div className="row">
+          <div className="row spread">
             <NewDocumentButton />
+            <ImportControl />
           </div>
           <DocumentLists key={session.user.id} />
         </>
