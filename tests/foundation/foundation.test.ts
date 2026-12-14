@@ -39,6 +39,7 @@ describe("database and session", () => {
   it("shares one connection and refuses a missing production database", async () => {
     vi.stubEnv("TURSO_DATABASE_URL", ":memory:");
     expect(getDb()).toBe(getDb());
+    await getDb();
     setDbForTests(undefined);
     vi.stubEnv("TURSO_DATABASE_URL", undefined);
     vi.stubEnv("VERCEL", "1");
