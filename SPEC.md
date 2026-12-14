@@ -131,3 +131,4 @@ Only the lead edits SPEC.md, contracts, package.json and globals.css, so no two 
 
 ## 10. Progress (lead copies it from the story boards)
 - S0 skeleton and contracts: done, checked by AI only. Not deployed yet.
+- Story C (home, share dialog): 5/5 tasks on branch story/c. Its agent reports tsc and build pass; not run in a browser, not merged, not yet on the new design.
