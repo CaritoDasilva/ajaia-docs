@@ -1,0 +1,105 @@
+# SPEC: Ajaia Docs (lightweight collaborative document editor)
+
+Status: DRAFT, waiting for Owner approval. Owner: Carolina Da Silva Hernandez.
+
+## 1. Product slice
+A small team member writes a document, brings in an existing file, and gives a teammate access.
+Depth goes into: an editor that never silently loses work, and sharing enforced on the server.
+
+## 2. User stories
+### US1 Write and keep a document (must)
+As a team member, I want to create, name, format and reopen a document, so my work is there when I come back.
+- AC1.1 I can create a document and rename it.
+- AC1.2 I can use bold, italic, underline, H1-H3, bulleted and numbered lists.
+- AC1.3 Changes save automatically and I see "Saving / Saved / Could not save".
+- AC1.4 After a refresh, text and formatting are the same.
+- AC1.5 If someone else saved a newer version, my save does not overwrite it; I am told to reload.
+
+### US2 Bring in an existing file (must)
+As a team member, I want to upload a file and get an editable document, so I do not retype it.
+- AC2.1 .txt, .md and .docx up to 1 MB become a new document I own.
+- AC2.2 Other types, empty or oversized files show a plain error. Supported types are written in the UI.
+- AC2.3 Headings, lists, bold and italic from .md/.docx are kept. Images and tables are not.
+
+### US3 Share with a teammate (must)
+As an owner, I want to give another user access, so we work on the same document.
+- AC3.1 The owner can grant and remove access for another user.
+- AC3.2 The list separates "My documents" from "Shared with me" and shows the owner.
+- AC3.3 A shared user can read and edit, but not share or delete.
+- AC3.4 A user without access gets "not found", in the UI and in the API.
+
+### US4 Try it in two minutes (must)
+As a reviewer, I want a live link with ready-made users, so I can test sharing without signing up.
+- AC4.1 Three seeded users (Ana, Bruno, Carla) and a visible user switcher.
+- AC4.2 The screen says sign-in is simulated.
+
+## 3. Architecture
+- Next.js (App Router) + TypeScript: UI and API in one deployable.
+- TipTap editor. Content stored as TipTap JSON.
+- libSQL (SQLite): a local file in development (no account needed), Turso in production.
+- Zod validates every request. Access rules live in one module used by every route.
+- Mock sign-in: a cookie with the selected seeded user. Not real security, stated in UI and README.
+- Vitest (unit + API integration), one Playwright end-to-end test of the main path.
+
+### Data model
+- users(id, name, email)
+- documents(id, owner_id, title, content_json, version, created_at, updated_at)
+- shares(document_id, user_id, created_at), unique pair
+
+### API contract
+| Method | Route | Who | Errors |
+|---|---|---|---|
+| GET/POST | /api/session | anyone (seeded users) | 400 |
+| GET | /api/documents | signed in: {owned, shared} | 401 |
+| POST | /api/documents | signed in | 401, 400 |
+| GET | /api/documents/:id | owner or shared | 401, 404 |
+| PATCH | /api/documents/:id {title?, content?, version} | owner or shared | 404, 409, 400 |
+| DELETE | /api/documents/:id | owner | 403, 404 |
+| PUT/DELETE | /api/documents/:id/shares/:userId | owner | 403, 404, 400 |
+| POST | /api/import (multipart) | signed in | 400, 413, 415 |
+
+## 4. Out of scope (on purpose)
+Real-time co-editing, comments, version history, real authentication, images, tables, folders, mobile polish.
+
+## 5. Plan and estimate (build box: 60 minutes, wall clock)
+| Block | Story | Work | Who | Estimate |
+|---|---|---|---|---|
+| min 0-15 | S0 skeleton | app, types, DB schema, seeded users, FIRST DEPLOY | lead + Owner | 15 |
+| min 15-38 | S1 documents and access | DB layer, API routes, permission tests | subagent | 23 (parallel) |
+| min 15-38 | S2 editor and sharing UI | list, editor, toolbar, autosave, share dialog | subagent | 23 (parallel) |
+| min 15-38 | S3 import | txt/md/docx conversion, limits, tests | subagent | 15 (parallel) |
+| min 38-50 | S4 integration | merge, e2e of main path, fixes | lead | 12 |
+| min 50-60 | S4 release | production deploy, README, seeded users | lead + Owner | 10 |
+
+These are guesses, not measured data. The last block has no slack, so the cut order matters.
+
+### After the build box
+| Block | Work | Who |
+|---|---|---|
+| 75 min | Run QA.md on the live URL, fix what fails | Owner + lead |
+| 45 min | README, architecture note, AI workflow note, SUBMISSION.md | lead drafts, Owner edits |
+| 30 min | Record video, upload Drive folder, submit | Owner |
+| rest | Buffer | |
+
+### Cut order if time runs short
+1. Any stretch feature (not planned).
+2. Visual polish.
+3. Delete-document action.
+4. Playwright test (API integration tests stay).
+5. .docx import (keep .txt and .md, say so in UI and README).
+
+Never cut: server-side access checks, persistence in production, the Owner running the main path, honest "not done / not proven" notes.
+
+## 6. Quality bar
+- Build fails below 100% coverage on the domain and access code (src/lib). UI is covered by the e2e test, not by the coverage number.
+- A check counts as verified only when the Owner saw it. Everything else is reported as "checked by AI only" or "not tested".
+- Small commits; one branch per parallel story.
+
+## 7. Risks
+| Risk | What we do |
+|---|---|
+| Deploy fails late | Deploy the empty skeleton in the first 15 minutes, with the real database |
+| Real .docx files break the import | Owner uploads a real Word file of her own during QA |
+| Autosave loses the last keystrokes | Save on leave, visible status, test by closing right after typing |
+| Editor HTML from a file injects script | Convert through the editor schema, which drops unknown tags; test it |
+| Reviewers edit the shared demo data | Say so in README; seeded users are public on purpose |
