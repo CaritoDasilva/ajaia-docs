@@ -19,3 +19,5 @@ export function req(uid?: string, method = "GET", body?: unknown): Request {
 export async function share(db: Client, documentId: string, userId: string): Promise<void> {
   await db.execute({ sql: "INSERT INTO shares VALUES (?, ?, '2026-01-01')", args: [documentId, userId] });
 }
+
+export const ctx = (id: string) => ({ params: Promise.resolve({ id }) });

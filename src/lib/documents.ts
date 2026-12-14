@@ -1,6 +1,9 @@
 // Document operations. Every function that takes a userId enforces access itself.
 import type { Client, Row } from "@libsql/client";
-import type { DocumentList, DocumentSummary } from "./contracts";
+import type { z } from "zod";
+import { CAN_ACCESS, notFound, requireRole } from "./access";
+import type { DocumentDetail, DocumentList, DocumentSummary, patchDocumentSchema } from "./contracts";
+import { HttpError } from "./http";
 
 const SELECT = `SELECT documents.*, users.name AS owner_name
   FROM documents JOIN users ON users.id = documents.owner_id`;
@@ -27,4 +30,60 @@ export async function listDocuments(db: Client, userId: string): Promise<Documen
     args: [userId, userId],
   });
   return { owned: owned.rows.map(toSummary), shared: shared.rows.map(toSummary) };
+}
+
+/** `row` must come from a query that already applied the access rule for `userId`. */
+async function toDetail(db: Client, row: Row, userId: string): Promise<DocumentDetail> {
+  const { rows } = await db.execute({
+    sql: `SELECT users.id, users.name, users.email FROM shares JOIN users ON users.id = shares.user_id
+          WHERE shares.document_id = ? ORDER BY users.name`,
+    args: [String(row.id)],
+  });
+  return {
+    ...toSummary(row),
+    content: JSON.parse(String(row.content_json)),
+    version: Number(row.version),
+    role: row.owner_id === userId ? "owner" : "editor",
+    sharedWith: rows.map((u) => ({ id: String(u.id), name: String(u.name), email: String(u.email) })),
+  };
+}
+
+export async function getDocument(db: Client, documentId: string, userId: string): Promise<DocumentDetail> {
+  const { rows } = await db.execute({
+    sql: `${SELECT} WHERE documents.id = ? AND ${CAN_ACCESS}`,
+    args: [documentId, userId, userId],
+  });
+  if (!rows[0]) throw notFound();
+  return toDetail(db, rows[0], userId);
+}
+
+/**
+ * Saves only if `version` is still current and the user still has access, both checked by the
+ * UPDATE itself. The answer is the row this save wrote, never a later one.
+ */
+export async function updateDocument(
+  db: Client,
+  documentId: string,
+  userId: string,
+  patch: z.infer<typeof patchDocumentSchema>,
+): Promise<DocumentDetail> {
+  const { rows } = await db.execute({
+    sql: `UPDATE documents
+          SET title = COALESCE(?, title), content_json = COALESCE(?, content_json),
+              version = version + 1, updated_at = ?
+          WHERE id = ? AND version = ? AND ${CAN_ACCESS}
+          RETURNING *, (SELECT name FROM users WHERE users.id = documents.owner_id) AS owner_name`,
+    args: [
+      patch.title ?? null,
+      patch.content ? JSON.stringify(patch.content) : null,
+      new Date().toISOString(),
+      documentId,
+      patch.version,
+      userId,
+      userId,
+    ],
+  });
+  if (rows[0]) return toDetail(db, rows[0], userId);
+  await requireRole(db, documentId, userId); // no access: 404. Otherwise the version was stale.
+  throw new HttpError(409, "version_conflict", "Someone saved a newer version. Reload to see it.");
 }
