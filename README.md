@@ -16,7 +16,7 @@ No passwords. Sign-in is **simulated**: pick a user on the home page.
 The data is shared by everyone who opens the demo.
 
 ## Run locally
-Needs Node 20.9 or newer. No account or database setup.
+Needs Node 22. No account or database setup.
 
 ```bash
 npm install
