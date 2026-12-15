@@ -1,6 +1,7 @@
 import { contentDisposition, deleteAttachment, readAttachment } from "@/lib/attachments";
 import { getDb } from "@/lib/db";
 import { errorResponse } from "@/lib/http";
+import { routeIds } from "@/lib/params";
 import { requireUser } from "@/lib/session";
 
 type Context = { params: Promise<{ id: string; attachmentId: string }> };
@@ -10,7 +11,7 @@ export async function GET(request: Request, { params }: Context) {
   try {
     const db = await getDb();
     const user = await requireUser(db, request);
-    const { id, attachmentId } = await params;
+    const { id, attachmentId } = routeIds(await params);
     const { name, data } = await readAttachment(db, id, attachmentId, user.id);
     return new Response(data, {
       headers: {
@@ -30,7 +31,7 @@ export async function DELETE(request: Request, { params }: Context) {
   try {
     const db = await getDb();
     const user = await requireUser(db, request);
-    const { id, attachmentId } = await params;
+    const { id, attachmentId } = routeIds(await params);
     await deleteAttachment(db, id, attachmentId, user.id);
     return new Response(null, { status: 204 });
   } catch (error) {

@@ -1,6 +1,8 @@
 "use client";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { fileProblem } from "@/lib/check-file";
+import { MAX_UPLOAD_BYTES, UPLOAD_EXTENSIONS } from "@/lib/contracts";
 import { api, ApiClientError } from "@/components/api-client";
 import { useToast } from "@/components/toast/ToastProvider";
 import { useMounted } from "@/components/use-mounted";
@@ -17,6 +19,12 @@ export function ImportControl({ children }: { children?: ReactNode }) {
   const toast = useToast();
 
   async function upload(file: File) {
+    const problem = fileProblem(file, UPLOAD_EXTENSIONS, MAX_UPLOAD_BYTES);
+    if (problem) {
+      toast.error(problem);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
     setBusy(true);
     try {
       const form = new FormData();

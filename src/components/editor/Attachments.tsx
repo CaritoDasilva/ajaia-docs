@@ -4,7 +4,8 @@ import type { DocumentDetail, User } from "@/lib/contracts";
 import { api, ApiClientError } from "@/components/api-client";
 import { useToast } from "@/components/toast/ToastProvider";
 import { useMounted } from "@/components/use-mounted";
-import { ATTACHMENT_EXTENSIONS, MAX_ATTACHMENTS, type Attachment } from "@/lib/contracts";
+import { fileProblem } from "@/lib/check-file";
+import { ATTACHMENT_EXTENSIONS, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS, type Attachment } from "@/lib/contracts";
 import styles from "./editor.module.css";
 
 const size = (bytes: number) =>
@@ -50,6 +51,12 @@ export function Attachments({ documentId, role }: { documentId: string; role: Do
 
   async function attach(file: File) {
     if (sending.current) return;
+    const problem = fileProblem(file, ATTACHMENT_EXTENSIONS, MAX_ATTACHMENT_BYTES);
+    if (problem) {
+      toast.error(problem);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
     sending.current = true;
     setUploading(true);
     try {

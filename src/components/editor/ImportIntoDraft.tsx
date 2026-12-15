@@ -1,7 +1,8 @@
 "use client";
 import type { Editor } from "@tiptap/react";
 import { useEffect, useId, useRef, useState } from "react";
-import { UPLOAD_EXTENSIONS, type DocNode } from "@/lib/contracts";
+import { MAX_UPLOAD_BYTES, UPLOAD_EXTENSIONS, type DocNode } from "@/lib/contracts";
+import { fileProblem } from "@/lib/check-file";
 import { api, ApiClientError } from "@/components/api-client";
 import { useToast } from "@/components/toast/ToastProvider";
 import { useMounted } from "@/components/use-mounted";
@@ -28,6 +29,12 @@ export function ImportIntoDraft({ editor, disabled }: { editor: Editor; disabled
 
   async function add(file: File) {
     if (sending.current || blocked.current) return;
+    const problem = fileProblem(file, UPLOAD_EXTENSIONS, MAX_UPLOAD_BYTES);
+    if (problem) {
+      toast.error(problem);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
     sending.current = true;
     setBusy(true);
     try {
