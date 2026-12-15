@@ -14,6 +14,9 @@ export const DEFAULT_TITLE = "Untitled document";
 export const MAX_TITLE = 120;
 export const MAX_UPLOAD_BYTES = 1024 * 1024;
 export const UPLOAD_EXTENSIONS = [".txt", ".md", ".docx"] as const;
+export const ATTACHMENT_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".txt", ".md", ".docx"] as const;
+export const MAX_ATTACHMENT_BYTES = 1024 * 1024;
+export const MAX_ATTACHMENTS = 10;
 
 export type User = { id: string; name: string; email: string };
 
@@ -32,6 +35,15 @@ export type DocumentDetail = DocumentSummary & {
   version: number; // starts at 1, +1 on every successful PATCH
   role: "owner" | "editor";
   sharedWith: User[];
+};
+
+export type Attachment = {
+  id: string;
+  name: string;
+  size: number;
+  uploadedById: string;
+  uploadedByName: string;
+  createdAt: string; // ISO 8601
 };
 
 export type ApiError = { error: { code: string; message: string } };
