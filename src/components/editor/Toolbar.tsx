@@ -1,7 +1,18 @@
 "use client";
+import { isolateLines } from "@/lib/editor/lines";
 import { useEditorState, type Editor } from "@tiptap/react";
 import { Fragment, type ReactNode } from "react";
 import styles from "./editor.module.css";
+
+/** Headings and lists work on whole paragraphs, so limit them to the current line first. */
+const onLine = (editor: Editor) =>
+  editor
+    .chain()
+    .focus()
+    .command(({ tr }) => {
+      isolateLines(tr);
+      return true;
+    });
 
 type Tool = {
   id: string;
@@ -16,7 +27,7 @@ const heading = (level: 1 | 2 | 3): Tool => ({
   label: `Heading ${level}`,
   icon: `H${level}`,
   isActive: (e) => e.isActive("heading", { level }),
-  run: (e) => e.chain().focus().toggleHeading({ level }).run(),
+  run: (e) => onLine(e).toggleHeading({ level }).run(),
 });
 
 function ListIcon({ path }: { path: string }) {
@@ -34,8 +45,8 @@ const TOOLS: Tool[] = [
   heading(1),
   heading(2),
   heading(3),
-  { id: "bullet", icon: <ListIcon path="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />, label: "Bulleted list", isActive: (e) => e.isActive("bulletList"), run: (e) => e.chain().focus().toggleBulletList().run() },
-  { id: "ordered", icon: <ListIcon path="M10 6h10M10 12h10M10 18h10M4 5l1-.5V9M3.5 15.5c.5-1 2.5-1 2.5.3 0 .9-2.5 2.7-2.5 2.7H6" />, label: "Numbered list", isActive: (e) => e.isActive("orderedList"), run: (e) => e.chain().focus().toggleOrderedList().run() },
+  { id: "bullet", icon: <ListIcon path="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />, label: "Bulleted list", isActive: (e) => e.isActive("bulletList"), run: (e) => onLine(e).toggleBulletList().run() },
+  { id: "ordered", icon: <ListIcon path="M10 6h10M10 12h10M10 18h10M4 5l1-.5V9M3.5 15.5c.5-1 2.5-1 2.5.3 0 .9-2.5 2.7-2.5 2.7H6" />, label: "Numbered list", isActive: (e) => e.isActive("orderedList"), run: (e) => onLine(e).toggleOrderedList().run() },
 ];
 
 const GROUPS = [["bold", "italic", "underline"], ["h1", "h2", "h3"], ["bullet", "ordered"]];
