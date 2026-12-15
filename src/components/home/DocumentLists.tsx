@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { DocumentList, DocumentSummary } from "@/lib/contracts";
 import { api, ApiClientError } from "@/components/api-client";
+import { peekSaver } from "@/components/editor/autosaver";
 import styles from "./home.module.css";
 
 type LoadState =
@@ -79,15 +80,20 @@ function DocumentSection({
         <p className={styles.empty}>{emptyText}</p>
       ) : (
         <ul className={styles.list}>
-          {documents.map((doc) => (
-            <li key={doc.id} className={styles.item}>
-              <Link href={`/documents/${doc.id}`} className={styles.itemLink}>{doc.title}</Link>
-              <span className={styles.meta}>
-                {showOwner && `Owner: ${doc.ownerName} · `}
-                Last changed {formatDate(doc.updatedAt)}
-              </span>
-            </li>
-          ))}
+          {documents.map((doc) => {
+            const saver = peekSaver(doc.id); // a rename may still be on its way to the server
+            return (
+              <li key={doc.id} className={styles.item}>
+                <Link href={`/documents/${doc.id}`} className={styles.itemLink}>
+                  {saver?.dirty ? saver.local.title : doc.title}
+                </Link>
+                <span className={styles.meta}>
+                  {showOwner && `Owner: ${doc.ownerName} · `}
+                  Last changed {formatDate(doc.updatedAt)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
