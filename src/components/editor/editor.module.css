@@ -2,9 +2,9 @@
 .back { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: var(--muted); }
 .back:hover { background: var(--wash); color: var(--navy); }
 .barMain { flex: 1; min-width: 0; }
-.title { display: block; width: 100%; padding: 0 8px; border-color: transparent; background: transparent; font: 600 17px var(--heading-font); text-overflow: ellipsis; }
+.title { display: block; width: 100%; min-height: 36px; padding: 0 8px; border-color: transparent; background: transparent; font: 600 17px var(--heading-font); text-overflow: ellipsis; }
 .title:hover { border-color: var(--line); }
-.status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -8px 0 0; padding: 0 9px; font-size: 12px; overflow-wrap: anywhere; pointer-events: none; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 2px 0 0; padding: 0 9px; font-size: 12px; overflow-wrap: anywhere; pointer-events: none; }
 .status button { pointer-events: auto; }
 .sharedBy { margin: 0; max-width: 40%; font-size: 13px; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
 
