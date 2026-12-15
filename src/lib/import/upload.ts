@@ -1,5 +1,6 @@
 import type { Client } from "@libsql/client";
 import { DEFAULT_TITLE, MAX_TITLE, MAX_UPLOAD_BYTES, UPLOAD_EXTENSIONS, type DocNode } from "../contracts";
+import { assertValidContent } from "../content";
 import { createDocument } from "../store";
 import { HttpError } from "../http";
 import { docxToDoc } from "./docx";
@@ -18,6 +19,7 @@ export async function importUpload(db: Client, ownerId: string, entry: FormDataE
   if (entry.size > MAX_UPLOAD_BYTES) throw new HttpError(413, "too_large", "Files must be 1 MB or smaller");
 
   const content = await convert(extension, entry);
+  assertValidContent(content); // a small file can expand past what the editor can save
   return createDocument(db, { ownerId, title: titleOf(entry.name, extension), content });
 }
 

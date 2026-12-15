@@ -147,3 +147,24 @@ Acceptance criteria:
 - Share: a modal dialog over the document with a close button, person rows and Give/Remove access.
 - No change to API, data, autosave or access rules. Controls keep their accessible names; keyboard use keeps working.
 - Usable at phone width. Typecheck, coverage, build and the main-path test still pass.
+
+## 12. Optional stretch (refinement)
+The assignment allows **one** small enhancement and asks not to risk core work. Precondition: mandatory items pass QA.md.
+
+| Candidate | Value | Size | Risk | Decision |
+|---|---|---|---|---|
+| Export to Markdown | Work can leave the product | Small: no schema or data change | Low | **Recommended** |
+| Viewer (read-only) role | Shows access judgment | Medium: new column on the live database, access, API, UI | Medium-high | Next |
+| Version history | Recover earlier work | Medium: new table, snapshot policy, restore | Medium-high | Later |
+| Presence indicator | Shows who else is there | Medium: polling on serverless, hard to test | Medium | Later |
+| Comments | Collaboration | Large | High | Out |
+
+### US5: Export to Markdown
+As a person with access to a document, I want to download it as Markdown, so that I can use it elsewhere.
+- AC1 "Download .md" in the editor top bar, for owner and editor.
+- AC2 Headings 1-3, bold, italic, bulleted and numbered lists (nested) are kept. Underline has no Markdown form and is written as `<u>text</u>`.
+- AC3 The file is named after the title, with unsafe characters removed.
+- AC4 Outsiders get the same 404 as for a missing document.
+- AC5 It exports the last saved content; unsaved typing is saved first or the button says it is waiting.
+
+Plan: (1) pure converter in src/lib/export with tests, including a round trip through the .md import; (2) GET /api/documents/:id/export behind the existing access module; (3) button; (4) main-path assertion; (5) README.

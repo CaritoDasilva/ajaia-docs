@@ -1,7 +1,7 @@
 # Submission contents
 - Source code (this folder)
 - README.md: setup, run, test accounts, limits, next steps
-- ARCHITECTURE.md
+- ARCHITECTURE.md and docs/DIAGRAMS.md
 - AI_WORKFLOW.md
 - SPEC.md and .la-patrona/: spec, stories, traceability
 - QA.md: manual check of the live product

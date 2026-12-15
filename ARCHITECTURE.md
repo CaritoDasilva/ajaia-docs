@@ -28,3 +28,6 @@ Tables: `users`, `documents` (content as TipTap JSON, version), `shares`.
 
 ## Left out on purpose
 Real-time collaboration, comments, version history, folders, images, tables.
+
+Diagrams (system, front end, back end, data model, autosave and import sequences, user flow): [docs/DIAGRAMS.md](docs/DIAGRAMS.md).
+The order of checks varies by route; the diagrams show each one.

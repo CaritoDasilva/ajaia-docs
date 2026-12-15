@@ -163,3 +163,11 @@ describe("POST /api/import", () => {
     expect(Number(rows[0].n)).toBe(0);
   });
 });
+
+describe("expanded content", () => {
+  it("rejects a small file that expands past the document limit", async () => {
+    const { status, json } = await post(upload("many-lines.txt", "line\n\n".repeat(60_000)));
+    expect(status).toBe(413);
+    expect(json).toMatchObject({ error: { code: "too_large" } });
+  });
+});
