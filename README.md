@@ -2,7 +2,7 @@
 
 A lightweight collaborative document editor: write, format, import a file and share with a teammate.
 
-Live URL: [PENDING: add after deploy]
+Live URL: https://ajaia-docs-xi-five.vercel.app
 
 ## Test accounts
 No passwords. Sign-in is **simulated**: pick a user on the home page.
