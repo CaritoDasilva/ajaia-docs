@@ -76,13 +76,13 @@ function DocumentSection({
     <section className={styles.section} aria-label={title}>
       <h2 className={styles.sectionTitle}>{title}</h2>
       {documents.length === 0 ? (
-        <p className="muted">{emptyText}</p>
+        <p className={styles.empty}>{emptyText}</p>
       ) : (
         <ul className={styles.list}>
           {documents.map((doc) => (
-            <li key={doc.id} className={`card ${styles.item}`}>
-              <Link href={`/documents/${doc.id}`}>{doc.title}</Link>
-              <span className="muted">
+            <li key={doc.id} className={styles.item}>
+              <Link href={`/documents/${doc.id}`} className={styles.itemLink}>{doc.title}</Link>
+              <span className={styles.meta}>
                 {showOwner && `Owner: ${doc.ownerName} · `}
                 Last changed {formatDate(doc.updatedAt)}
               </span>

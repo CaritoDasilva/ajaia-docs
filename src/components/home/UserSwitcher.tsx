@@ -34,12 +34,12 @@ export function UserSwitcher({
 
   return (
     <section className={styles.switcher} aria-labelledby="user-switcher-title">
-      <h2 id="user-switcher-title" className={styles.sectionTitle}>
+      <h2 id="user-switcher-title" className="sr-only">
         Who are you?
       </h2>
-      <p className={styles.note}>Sign-in is simulated for this demo. Pick a user; no password is needed.</p>
-      <div className="row">
-        <label htmlFor="user-select">Current user</label>
+      <div className={styles.switcherRow}>
+        {busy && <span className="muted">Switching…</span>}
+        <label htmlFor="user-select" className="muted">Current user</label>
         <select
           id="user-select"
           value={user?.id ?? ""}
@@ -53,7 +53,6 @@ export function UserSwitcher({
             </option>
           ))}
         </select>
-        {busy && <span className="muted">Switching…</span>}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
     </section>

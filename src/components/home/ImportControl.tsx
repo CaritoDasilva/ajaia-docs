@@ -1,11 +1,14 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiClientError } from "@/components/api-client";
+import styles from "./home.module.css";
 
-export function ImportControl() {
+/** The home actions: the upload control, the buttons passed as children, and the upload limits. */
+export function ImportControl({ children }: { children?: ReactNode }) {
   const router = useRouter();
   const inputId = useId();
+  const limitsId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,23 +31,32 @@ export function ImportControl() {
   }
 
   return (
-    <div>
-      <label htmlFor={inputId}>Upload a file as a new document</label>
-      <p className="muted">
+    <div className={styles.actions}>
+      <div className={styles.buttons}>
+        <div>
+          <input
+            ref={inputRef}
+            id={inputId}
+            className={`sr-only ${styles.fileInput}`}
+            type="file"
+            accept=".txt,.md,.docx"
+            aria-describedby={limitsId}
+            disabled={busy}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void upload(file);
+            }}
+          />
+          <label htmlFor={inputId} className={styles.fileButton}>
+            Upload file<span className="sr-only"> as a new document</span>
+          </label>
+        </div>
+        {children}
+      </div>
+      <p id={limitsId} className={styles.limits}>
         Supported types: .txt, .md and .docx. Maximum size 1 MB. Images and tables are not kept.
       </p>
-      <input
-        ref={inputRef}
-        id={inputId}
-        type="file"
-        accept=".txt,.md,.docx"
-        disabled={busy}
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) void upload(file);
-        }}
-      />
-      {busy && <span className="muted"> Importing…</span>}
+      {busy && <p className={styles.limits} role="status">Importing…</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </div>
   );
