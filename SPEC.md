@@ -109,13 +109,19 @@ Code: `src/lib/contracts.ts`, `src/lib/editor/extensions.ts`, `src/lib/{db,http,
 
 | Route | Success | Error codes |
 |---|---|---|
-| POST /api/documents `{title?}` | 201 `{id}` | unauthenticated, invalid_input |
+| GET /api/session | 200 `{user, users}` (`user` is null when signed out) | |
+| POST /api/session `{userId}` | 200 `{user}`, sets the cookie | unknown_user (400), invalid_json, invalid_input, unsupported_type, too_large |
+| POST /api/documents `{title?}` | 201 `{id}` | unauthenticated, invalid_json, invalid_input, unsupported_type, too_large |
 | GET /api/documents | 200 `DocumentList`, newest first | unauthenticated |
-| GET /api/documents/:id | 200 `DocumentDetail` | not_found |
-| PATCH /api/documents/:id | 200 `DocumentDetail` | not_found, invalid_input, version_conflict (409) |
-| DELETE /api/documents/:id | 204 | not_found, forbidden |
-| PUT / DELETE /api/documents/:id/shares/:userId | 204, idempotent | not_found, forbidden, invalid_share (400: unknown user or the owner) |
+| GET /api/documents/:id | 200 `DocumentDetail` | unauthenticated, not_found |
+| PATCH /api/documents/:id | 200 `DocumentDetail` | unauthenticated, not_found, invalid_json, invalid_input, unsupported_type, too_large, version_conflict (409) |
+| DELETE /api/documents/:id | 204 | unauthenticated, not_found, forbidden |
+| PUT / DELETE /api/documents/:id/shares/:userId | 204, idempotent | unauthenticated, not_found, forbidden, invalid_share (400: unknown user or the owner) |
 | POST /api/import, multipart field `file` | 201 `{id}` | unauthenticated, no_file (400), empty_file (400), too_large (413), unsupported_type (415), unreadable_file (400) |
+
+Status of the shared codes: unauthenticated 401, forbidden 403, not_found 404, invalid_json 400, invalid_input 400, too_large 413, unsupported_type 415 (a JSON route without `Content-Type: application/json`, or an import of another file type). Any route can answer 500 `internal`.
+
+Limits: JSON bodies 2.5 MB, the import body about 1.1 MB (file 1 MB), 5 MB unzipped for .docx, 20,000 lines for .txt and .md, 30,000 HTML tags after conversion, 50 levels of nesting.
 
 UI routes: `/` (home), `/documents/:id` (editor).
 
