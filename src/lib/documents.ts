@@ -6,8 +6,8 @@ import type { DocumentDetail, DocumentList, DocumentSummary, patchDocumentSchema
 import { HttpError } from "./http";
 import { findUser } from "./session";
 
-const SELECT = `SELECT documents.*, users.name AS owner_name
-  FROM documents JOIN users ON users.id = documents.owner_id`;
+const SUMMARY = "documents.id, documents.title, documents.owner_id, documents.updated_at, users.name AS owner_name";
+const FROM = "FROM documents JOIN users ON users.id = documents.owner_id";
 const NEWEST_FIRST = "ORDER BY documents.updated_at DESC, documents.rowid DESC";
 
 function toSummary(row: Row): DocumentSummary {
@@ -22,11 +22,11 @@ function toSummary(row: Row): DocumentSummary {
 
 export async function listDocuments(db: Client, userId: string): Promise<DocumentList> {
   const owned = await db.execute({
-    sql: `${SELECT} WHERE documents.owner_id = ? ${NEWEST_FIRST}`,
+    sql: `SELECT ${SUMMARY} ${FROM} WHERE documents.owner_id = ? ${NEWEST_FIRST}`,
     args: [userId],
   });
   const shared = await db.execute({
-    sql: `${SELECT} JOIN shares ON shares.document_id = documents.id
+    sql: `SELECT ${SUMMARY} ${FROM} JOIN shares ON shares.document_id = documents.id
           WHERE shares.user_id = ? AND documents.owner_id <> ? ${NEWEST_FIRST}`,
     args: [userId, userId],
   });
@@ -51,7 +51,7 @@ async function toDetail(db: Client, row: Row, userId: string): Promise<DocumentD
 
 export async function getDocument(db: Client, documentId: string, userId: string): Promise<DocumentDetail> {
   const { rows } = await db.execute({
-    sql: `${SELECT} WHERE documents.id = ? AND ${CAN_ACCESS}`,
+    sql: `SELECT ${SUMMARY}, documents.content_json, documents.version ${FROM} WHERE documents.id = ? AND ${CAN_ACCESS}`,
     args: [documentId, userId, userId],
   });
   if (!rows[0]) throw notFound();

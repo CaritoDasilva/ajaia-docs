@@ -36,7 +36,12 @@ export type DocumentDetail = DocumentSummary & {
 
 export type ApiError = { error: { code: string; message: string } };
 
-const title = z.string().trim().min(1, "Title is required").max(MAX_TITLE, "Title is too long");
+export const stripControls = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f]/g, "");
+
+const title = z
+  .string()
+  .transform(stripControls)
+  .pipe(z.string().trim().min(1, "Title is required").max(MAX_TITLE, "Title is too long"));
 const doc = z.custom<DocNode>(
   (v) => typeof v === "object" && v !== null && (v as DocNode).type === "doc",
   "Invalid document content",

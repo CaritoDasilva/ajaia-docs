@@ -1,5 +1,5 @@
 import type { Client } from "@libsql/client";
-import { DEFAULT_TITLE, MAX_TITLE, MAX_UPLOAD_BYTES, UPLOAD_EXTENSIONS, type DocNode } from "../contracts";
+import { DEFAULT_TITLE, MAX_TITLE, MAX_UPLOAD_BYTES, UPLOAD_EXTENSIONS, stripControls, type DocNode } from "../contracts";
 import { normaliseContent } from "../content";
 import { createDocument } from "../store";
 import { HttpError } from "../http";
@@ -28,8 +28,9 @@ function extensionOf(name: string): string {
 }
 
 function titleOf(name: string, extension: string): string {
-  const base = name.slice(0, name.length - extension.length).trim();
-  return base === "" ? DEFAULT_TITLE : base.slice(0, MAX_TITLE);
+  const base = stripControls(name.slice(0, name.length - extension.length)).trim();
+  // Do not leave half of a surrogate pair at the cut.
+  return base === "" ? DEFAULT_TITLE : base.slice(0, MAX_TITLE).replace(/[\ud800-\udbff]$/, "");
 }
 
 /** Anything that goes wrong here, other than the size limits, means we cannot read the file. */
