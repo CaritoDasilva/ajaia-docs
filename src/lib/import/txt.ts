@@ -1,4 +1,5 @@
 import { EMPTY_DOC, type DocNode } from "../contracts";
+import { assertFewLines } from "./limits";
 
 /**
  * Plain text to TipTap JSON. A blank line starts a new paragraph; a single
@@ -6,7 +7,7 @@ import { EMPTY_DOC, type DocNode } from "../contracts";
  * stored as text nodes, never as HTML, so tags in the file stay visible text.
  */
 export function txtToDoc(text: string): DocNode {
-  const paragraphs = text
+  const paragraphs = assertFewLines(text)
     .replace(/\r\n?/g, "\n")
     .split(/\n[ \t]*\n/)
     .map((block) => block.replace(/^\s+|\s+$/g, ""))
