@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype: Toasts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#55607a;text-decoration:none}a:hover{color:#001d6b}
+</style>
+</head>
+<body>
+<div style="padding:8px 16px;background:#001d6b;color:#fff;font:13px Inter,system-ui,sans-serif;text-align:center">Design prototype with sample data, not the product. <a style="color:#fff;text-decoration:underline" href="index.html">Home</a> · <a style="color:#fff;text-decoration:underline" href="editor.html">Editor</a> · <a style="color:#fff;text-decoration:underline" href="share.html">Share dialog</a> · <a style="color:#fff;text-decoration:underline" href="toasts.html">Toasts</a> · <a style="color:#fff;text-decoration:underline" href="/">Open the live app</a></div>
+<div style="min-height:700px;background:#f7f9fd;color:#0b1226;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5">
+<main style="max-width:880px;margin:0 auto;padding:48px 24px 64px;display:flex;flex-direction:column;gap:24px">
+<h1 style="margin:0;font:600 30px/1.25 Poppins,sans-serif;letter-spacing:-0.01em">Toast notifications</h1>
+<p style="margin:0;color:#55607a">Toasts appear at the bottom of the screen. Success toasts leave after 4 seconds. Error toasts stay until you dismiss them.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<button type="button" id="show-success" style="height:44px;padding:0 18px;border:1px solid #001d6b;border-radius:10px;background:#001d6b;font:500 14px Inter,sans-serif;color:#ffffff;cursor:pointer">Show success toast</button>
+<button type="button" id="show-error" style="height:44px;padding:0 18px;border:1px solid #dfe5f0;border-radius:10px;background:#ffffff;font:500 14px Inter,sans-serif;color:#0b1226;cursor:pointer">Show error toast</button>
+</div>
+</main>
+</div>
+<div id="toasts" aria-live="polite" style="position:fixed;left:50%;transform:translateX(-50%);bottom:24px;width:calc(100% - 24px);max-width:420px;display:flex;flex-direction:column;gap:8px;z-index:1000;pointer-events:none"></div>
+<script>
+function showToast(kind, text){
+  var isError = kind === 'error';
+  var color = isError ? '#b42318' : '#157347';
+  var box = document.createElement('div');
+  box.setAttribute('role', isError ? 'alert' : 'status');
+  box.style.cssText = 'pointer-events:auto;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 8px 12px 14px;background:#ffffff;border:1px solid #e6ebf4;border-left:4px solid '+color+';border-radius:12px;box-shadow:0 12px 32px rgba(11,18,38,0.14);font:500 14px/1.5 Inter,system-ui,sans-serif;color:#0b1226';
+  var icon = isError ? '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/>' : '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  box.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">'+icon+'</svg>';
+  var msg = document.createElement('span');
+  msg.style.flex = '1';
+  msg.textContent = text;
+  box.appendChild(msg);
+  var close = document.createElement('button');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Dismiss');
+  close.style.cssText = 'flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#55607a;cursor:pointer';
+  close.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  close.onclick = function(){ box.remove(); };
+  box.appendChild(close);
+  document.getElementById('toasts').appendChild(box);
+  if (!isError) setTimeout(function(){ box.remove(); }, 4000);
+}
+document.getElementById('show-success').onclick = function(){ showToast('success', 'Document saved'); };
+document.getElementById('show-error').onclick = function(){ showToast('error', 'Could not save. Check your connection and try again.'); };
+</script>
+</body>
+</html>
