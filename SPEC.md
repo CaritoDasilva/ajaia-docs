@@ -130,8 +130,9 @@ UI routes: `/` (home), `/documents/:id` (editor).
 Only the lead edits SPEC.md, contracts, package.json and globals.css, so no two agents touch one file.
 
 ## 10. Progress (lead copies it from the story boards)
-- S0 skeleton and contracts: done, checked by AI only. Not deployed yet.
+- S0 skeleton and contracts: done, checked by AI only.
+- Deployed to https://ajaia-docs-xi-five.vercel.app with Turso (Node 22). Checked by AI on the live URL through the API: create, save, stale save rejected (409), reopen, share, editor cannot share (403), outsider gets 404, .md import.
 - Stories A, B, C and D: merged into main.
 - Integration: saved content is now validated against the editor schema and size-limited. New visual direction applied.
 - Checked by AI only, in a cloud container with a local database: type check, unit and API tests (100% src/lib), build, one browser test of the main path (Chromium), and a look at the home and editor screens.
-- Not proven: deployment, Turso, the Owner's run of QA.md, a real Word file, Firefox, Safari, mobile, a shared editor typing and saving.
+- Not proven: the live UI driven by a person, the Owner's run of QA.md, a real Word file, Firefox, Safari, mobile, a shared editor typing and saving.
