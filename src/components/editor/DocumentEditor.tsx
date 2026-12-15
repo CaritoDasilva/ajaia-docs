@@ -55,6 +55,21 @@ export function DocumentEditor({ detail, onReload, barStart, barEnd }: Props) {
     };
   }, [saver]);
 
+  // Changes save on their own. The button and Ctrl/Cmd+S send them right away.
+  function saveNow() {
+    commitTitle();
+    void saver.flush();
+  }
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
+      event.preventDefault(); // not the browser's "save page"
+      leave.current();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const editor = useEditor({
     extensions: editorExtensions,
     content: saver.local.content.content?.length ? saver.local.content : EMPTY_DOC,
@@ -74,7 +89,17 @@ export function DocumentEditor({ detail, onReload, barStart, barEnd }: Props) {
 
   return (
     <>
-      <EditorBar start={barStart} end={barEnd}>
+      <EditorBar
+        start={barStart}
+        end={
+          <>
+            <button type="button" title="Save (Ctrl+S)" disabled={!editor || unreadable || conflict} onClick={saveNow}>
+              Save
+            </button>
+            {barEnd}
+          </>
+        }
+      >
         {editor && (
           <>
             <TitleInput value={title} readOnly={conflict} onChange={setTitle} onCommit={commitTitle} />

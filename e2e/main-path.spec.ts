@@ -17,7 +17,7 @@ test("write, reload, import, share and keep outsiders out", async ({ page }) => 
   await page.getByRole("button", { name: "Bold" }).click();
   await page.keyboard.type("Kept after reload");
   await page.getByLabel("Document title").fill(title);
-  await page.getByLabel("Document title").press("Enter");
+  await page.getByRole("button", { name: "Save", exact: true }).click(); // commits the title and sends at once
   await expect(page.getByRole("status").getByText("Saved", { exact: true })).toBeVisible();
   const url = page.url();
   await page.reload();

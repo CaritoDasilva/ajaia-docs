@@ -48,7 +48,7 @@ Vercel, with the Turso integration from the Marketplace. Required variables:
 ## What works
 - Create, rename, edit and reopen documents.
 - Bold, italic, underline, headings 1-3, bulleted and numbered lists.
-- Autosave with visible status. A stale save is rejected instead of overwriting.
+- Autosave with visible status, plus a Save button (Ctrl/Cmd+S) to send changes right away. A stale save is rejected instead of overwriting.
 - Import `.txt`, `.md`, `.docx` (up to 1 MB) as a new document. Images and tables are not kept.
 - Share with another user; "My documents" and "Shared with me"; access checked on the server.
 
