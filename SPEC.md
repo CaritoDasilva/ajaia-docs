@@ -45,6 +45,7 @@ As a reviewer, I want a live link with ready-made users, so I can test sharing w
 - users(id, name, email)
 - documents(id, owner_id, title, content_json, version, created_at, updated_at)
 - shares(document_id, user_id, created_at), unique pair
+- attachments(id, document_id, uploader_id, name, size, data, created_at), deleted with its document
 
 ### API contract
 | Method | Route | Who | Errors |
@@ -57,6 +58,10 @@ As a reviewer, I want a live link with ready-made users, so I can test sharing w
 | DELETE | /api/documents/:id | owner | 403, 404 |
 | PUT/DELETE | /api/documents/:id/shares/:userId | owner | 403, 404, 400 |
 | POST | /api/import (multipart) | signed in | 400, 413, 415 |
+| POST | /api/convert (multipart) | signed in | 401, 400, 413, 415 |
+| GET/POST | /api/documents/:id/attachments | owner or shared | 401, 404; POST also 400, 409, 413, 415 |
+| GET | /api/documents/:id/attachments/:attachmentId | owner or shared | 401, 404 |
+| DELETE | /api/documents/:id/attachments/:attachmentId | owner or uploader | 401, 403, 404 |
 
 ## 4. Out of scope (on purpose)
 Real-time co-editing, comments, version history, real authentication, images, tables, folders, mobile polish.
@@ -118,10 +123,17 @@ Code: `src/lib/contracts.ts`, `src/lib/editor/extensions.ts`, `src/lib/{db,http,
 | DELETE /api/documents/:id | 204 | unauthenticated, not_found, forbidden |
 | PUT / DELETE /api/documents/:id/shares/:userId | 204, idempotent | unauthenticated, not_found, forbidden, invalid_share (400: unknown user or the owner) |
 | POST /api/import, multipart field `file` | 201 `{id}` | unauthenticated, no_file (400), empty_file (400), too_large (413), unsupported_type (415), unreadable_file (400) |
+| POST /api/convert, multipart field `file` | 200 `{content}`, saves nothing | as /api/import |
+| GET /api/documents/:id/attachments | 200 `{attachments}`, newest first | unauthenticated, not_found |
+| POST /api/documents/:id/attachments, multipart field `file` | 201 `{attachment}` | unauthenticated, not_found, no_file (400), empty_file (400), too_large (413), unsupported_type (415), too_many_attachments (409) |
+| GET /api/documents/:id/attachments/:attachmentId | 200, the bytes as a download | unauthenticated, not_found |
+| DELETE /api/documents/:id/attachments/:attachmentId | 204 | unauthenticated, not_found, forbidden |
+
+`Attachment` is `{id, name, size, uploadedById, uploadedByName, createdAt}`.
 
 Status of the shared codes: unauthenticated 401, forbidden 403, not_found 404, invalid_json 400, invalid_input 400, too_large 413, unsupported_type 415 (a JSON route without `Content-Type: application/json`, or an import of another file type). Any route can answer 500 `internal`.
 
-Limits: JSON bodies 2.5 MB, the import body about 1.1 MB (file 1 MB), 5 MB unzipped for .docx, 20,000 lines for .txt and .md, 30,000 HTML tags after conversion, 50 levels of nesting.
+Limits: JSON bodies 2.5 MB, the import body about 1.1 MB (file 1 MB), 5 MB unzipped for .docx, 20,000 lines for .txt and .md, 30,000 HTML tags after conversion, 50 levels of nesting. /api/convert has the same limits as /api/import. Attachments: .pdf .png .jpg .jpeg .txt .md .docx, 1 byte to 1 MB, 10 per document, names cut to 200 characters. The type is judged by the file name only; downloads are always `application/octet-stream` with `nosniff`.
 
 UI routes: `/` (home), `/documents/:id` (editor).
 
@@ -174,3 +186,19 @@ As a person with access to a document, I want to download it as Markdown, so tha
 - AC5 It exports the last saved content; unsaved typing is saved first or the button says it is waiting.
 
 Plan: (1) pure converter in src/lib/export with tests, including a round trip through the .md import; (2) GET /api/documents/:id/export behind the existing access module; (3) button; (4) main-path assertion; (5) README.
+
+## 13. Attachments and import into a draft
+### US6 Keep files with a document (must)
+As a person with access to a document, I want to attach files to it, so that related material stays with it.
+- AC1 .pdf .png .jpg .jpeg .txt .md .docx, 1 byte to 1 MB, at most 10 per document, also when uploads arrive together.
+- AC2 Owner and shared users can attach, list and download. Downloads are never rendered in the page.
+- AC3 The owner can remove any attachment; another user only their own.
+- AC4 Outsiders get the same 404 as for a missing document. An attachment of another document is 404.
+- AC5 Deleting the document deletes its attachments.
+
+### US7 Import a file into a draft (must)
+As a person editing a document, I want to insert a file's content where I am writing, so that I do not retype it.
+- AC1 .txt, .md and .docx with the same limits and errors as a new import (US2).
+- AC2 The server only converts and saves nothing; the editor inserts the result and autosave stores it.
+- AC3 Existing text is not replaced.
+
