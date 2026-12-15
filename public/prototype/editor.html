@@ -39,6 +39,10 @@ a{color:#55607a;text-decoration:none}a:hover{color:#001d6b}
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 5l1-.5V9M3.5 15.5c.5-1 2.5-1 2.5.3 0 .9-2.5 2.7-2.5 2.7H6"/></svg></button>
 </div>
 </div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;padding:12px 12px 0">
+<button type="button" id="import-file" style="box-sizing:border-box;height:44px;padding:0 18px;border:1px solid #dfe5f0;border-radius:10px;background:#ffffff;color:#0b1226;font:500 14px Inter,sans-serif;cursor:pointer">Import file</button>
+<span style="color:#55607a;font-size:12px">.txt, .md or .docx, up to 1 MB. Added at the cursor. Images and tables are not kept.</span>
+</div>
 <main style="max-width:760px;margin:0 auto;padding:20px 24px 64px">
 <article style="box-sizing:border-box;min-height:680px;padding:56px 64px;background:#ffffff;border:1px solid #e6ebf4;border-radius:14px;font-size:16px;line-height:1.75">
 <h1 style="margin:0 0 16px;font:600 30px/1.3 Poppins,sans-serif;color:#001d6b">Launch plan</h1>
@@ -49,6 +53,18 @@ a{color:#55607a;text-decoration:none}a:hover{color:#001d6b}
 <li>Support owner</li>
 </ul>
 </article>
+<section aria-labelledby="attachments-title" style="margin-top:20px;padding:18px 22px;background:#ffffff;border:1px solid #e6ebf4;border-radius:14px">
+<h2 id="attachments-title" style="margin:0 0 12px;font:600 17px/1.4 Poppins,sans-serif">Attachments</h2>
+<button type="button" id="attach-file" style="box-sizing:border-box;height:44px;padding:0 18px;border:1px solid #dfe5f0;border-radius:10px;background:#ffffff;color:#0b1226;font:500 14px Inter,sans-serif;cursor:pointer">Attach file</button>
+<p style="color:#55607a;font-size:12px">.pdf, .png, .jpg, .jpeg, .txt, .md, .docx. Up to 1 MB each, 10 files per document.</p>
+<ul style="margin:0;padding:0;list-style:none">
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 0;border-top:1px solid #e6ebf4">
+<span style="display:flex;flex-direction:column;flex:1 1 180px;min-width:0"><span style="overflow-wrap:anywhere">launch-budget.pdf</span><span style="color:#55607a;font-size:12px">240 KB · Ana</span></span>
+<a href="#" aria-label="Download launch-budget.pdf" style="display:inline-flex;align-items:center;min-height:44px;color:#001d6b">Download</a>
+<button type="button" id="remove-file" aria-label="Remove launch-budget.pdf" style="box-sizing:border-box;height:44px;padding:0 18px;border:1px solid #dfe5f0;border-radius:10px;background:#ffffff;color:#0b1226;font:500 14px Inter,sans-serif;cursor:pointer">Remove</button>
+</li>
+</ul>
+</section>
 </main>
 </div>
 <div id="toasts" aria-live="polite" style="position:fixed;left:50%;transform:translateX(-50%);bottom:24px;width:calc(100% - 24px);max-width:420px;display:flex;flex-direction:column;gap:8px;z-index:1000;pointer-events:none"></div>
@@ -76,6 +92,9 @@ function showToast(kind, text){
   if (!isError) setTimeout(function(){ box.remove(); }, 4000);
 }
 document.getElementById('save-doc').onclick = function(){ showToast('success', 'Document saved'); };
+document.getElementById('import-file').onclick = function(){ showToast('success', 'File content added'); };
+document.getElementById('attach-file').onclick = function(){ showToast('success', 'File attached'); };
+document.getElementById('remove-file').onclick = function(){ showToast('success', 'Attachment removed'); };
 </script>
 </body>
 </html>
