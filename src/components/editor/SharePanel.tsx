@@ -24,21 +24,39 @@ export function SharePanel({ detail, onSharedWith }: Props) {
 
   useEffect(() => {
     if (!open) return;
+    let cancelled = false;
     api<{ users: User[] }>("/api/session", { cache: "no-store" })
       .then((body) => {
+        if (cancelled) return;
         setUsers(body.users.filter((user) => user.id !== detail.ownerId));
         setError(null);
       })
-      .catch(() => setError("Could not load the list of people. Close this and try again."));
+      .catch(() => {
+        if (!cancelled) setError("Could not load the list of people. Close this and try again.");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [open, detail.ownerId]);
 
   // Only the access list is taken from the answer: the text on screen is never replaced here.
+  // Answers can arrive out of order, so an older request only waits for the newest one.
+  const latestRefresh = useRef<Promise<void> | null>(null);
   const refresh = useCallback(() => {
-    api<DocumentDetail>(`/api/documents/${encodeURIComponent(detail.id)}`, { cache: "no-store" })
-      .then((latest) => {
+    const request: Promise<void> = api<DocumentDetail>(`/api/documents/${encodeURIComponent(detail.id)}`, {
+      cache: "no-store",
+    }).then(
+      (latest) => {
+        if (latestRefresh.current !== request) return latestRefresh.current!;
         onSharedWith(latest.sharedWith);
-      })
-      .catch(() => toast.error("Could not refresh the list. Reload the page to see who has access."));
+      },
+      () => {
+        if (latestRefresh.current !== request) return latestRefresh.current!;
+        toast.error("Could not refresh the list. Reload the page to see who has access.");
+      },
+    );
+    latestRefresh.current = request;
+    return request;
   }, [detail.id, onSharedWith, toast]);
 
   if (!isOwner) return <p className={styles.sharedBy}>Shared by {detail.ownerName}</p>;
