@@ -26,12 +26,21 @@ export function DocumentEditor({ detail, onReload, barStart, barEnd }: Props) {
   const save = useSyncExternalStore(saver.subscribe, saver.getState, saver.getState);
   const [title, setTitle] = useState(saver.local.title);
 
+  const committedTitle = useRef(saver.local.title);
+
+  // Typing counts as a change right away, so the status never says "Saved" over a new title.
+  function typeTitle(value: string) {
+    setTitle(value);
+    const next = value.trim();
+    if (next) saver.change({ title: next });
+  }
+
   function commitTitle() {
-    const next = title.trim();
-    if (!next) return setTitle(saver.local.title); // an empty title is restored
+    const next = title.trim() || committedTitle.current; // an empty title is restored
     setTitle(next);
-    if (next === saver.local.title) return;
-    saver.change({ title: next });
+    if (next === committedTitle.current && next === saver.local.title) return;
+    committedTitle.current = next;
+    if (next !== saver.local.title) saver.change({ title: next });
     void saver.flush();
   }
 
@@ -59,6 +68,7 @@ export function DocumentEditor({ detail, onReload, barStart, barEnd }: Props) {
   // Changes save on their own. The button and Ctrl/Cmd+S send them right away and report the result.
   const toast = useToast();
   const stopReport = useRef(() => {});
+  useEffect(() => () => stopReport.current(), []);
   function saveNow() {
     if (unreadable) return;
     const before = saver.getState();
@@ -84,7 +94,8 @@ export function DocumentEditor({ detail, onReload, barStart, barEnd }: Props) {
   });
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
+      // AltGr arrives as Ctrl+Alt on some keyboards, and there it types a character.
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "s") return;
       event.preventDefault(); // not the browser's "save page"
       saveShortcut.current();
     };
@@ -124,7 +135,7 @@ export function DocumentEditor({ detail, onReload, barStart, barEnd }: Props) {
       >
         {editor && (
           <>
-            <TitleInput value={title} readOnly={conflict} onChange={setTitle} onCommit={commitTitle} />
+            <TitleInput value={title} readOnly={conflict} onChange={typeTitle} onCommit={commitTitle} />
             {!unreadable && <SaveStatus state={save} onRetry={() => void saver.flush()} />}
           </>
         )}
