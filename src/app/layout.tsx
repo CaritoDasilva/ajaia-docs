@@ -16,7 +16,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <div className="topbar">
           <Link href="/">Ajaia Docs</Link>
-          <span>Demo: sign-in is simulated</span>
         </div>
         {children}
       </body>

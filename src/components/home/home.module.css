@@ -37,3 +37,8 @@
   color: var(--muted);
   font-size: 14px;
 }
+
+.actions {
+  align-items: flex-start;
+  margin-bottom: 24px;
+}

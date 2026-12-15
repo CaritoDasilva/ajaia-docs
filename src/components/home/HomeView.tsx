@@ -51,7 +51,7 @@ export function HomeView() {
       />
       {session.user ? (
         <>
-          <div className="row spread">
+          <div className={`row spread ${styles.actions}`}>
             <NewDocumentButton />
             <ImportControl />
           </div>
