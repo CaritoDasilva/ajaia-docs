@@ -11,7 +11,7 @@ export async function freshDb(): Promise<Client> {
 export function req(uid?: string, method = "GET", body?: unknown): Request {
   return new Request("http://t", {
     method,
-    headers: { ...(uid && { cookie: `uid=${uid}` }), ...(body !== undefined && { "Content-Type": "application/json" }) },
+    headers: { ...(uid && { cookie: `uid=${uid}` }), ...(method !== "GET" && { "Content-Type": "application/json" }) },
     body: body === undefined || typeof body === "string" ? body : JSON.stringify(body),
   });
 }

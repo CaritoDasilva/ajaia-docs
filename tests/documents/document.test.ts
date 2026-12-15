@@ -73,11 +73,19 @@ describe("PATCH /api/documents/:id", () => {
   });
 
   it("enforces a share removed while the save was on its way", async () => {
-    const request = req("bruno", "PATCH");
-    request.json = async () => {
-      await db.execute("DELETE FROM shares");
-      return { version: 1, title: "Too late" };
-    };
+    // The share goes while the body is being read.
+    const body = new ReadableStream(
+      {
+        async pull(controller) {
+          await db.execute("DELETE FROM shares");
+          controller.enqueue(new TextEncoder().encode('{"version":1,"title":"Too late"}'));
+          controller.close();
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const headers = { cookie: "uid=bruno", "Content-Type": "application/json" };
+    const request = new Request("http://t", { method: "PATCH", headers, body, duplex: "half" } as RequestInit);
     expect((await PATCH(request, ctx(id))).status).toBe(404);
     expect(await (await read("ana")).json()).toMatchObject({ title: "Plan", version: 1 });
   });

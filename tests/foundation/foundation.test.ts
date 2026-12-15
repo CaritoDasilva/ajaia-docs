@@ -9,7 +9,7 @@ import { currentUser, findUser, listUsers, requireUser } from "@/lib/session";
 import { createDocument } from "@/lib/store";
 
 const req = (cookie?: string, body?: string) =>
-  new Request("http://t", { method: "POST", headers: cookie ? { cookie } : {}, body });
+  new Request("http://t", { method: "POST", headers: { "Content-Type": "application/json", ...(cookie && { cookie }) }, body });
 
 afterEach(() => {
   setDbForTests(undefined);
