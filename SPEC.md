@@ -131,5 +131,7 @@ Only the lead edits SPEC.md, contracts, package.json and globals.css, so no two 
 
 ## 10. Progress (lead copies it from the story boards)
 - S0 skeleton and contracts: done, checked by AI only. Not deployed yet.
-- Stories A (access and documents API) and C (home, share dialog): merged into main. Lead checked tsc, 32 tests with 100% src/lib coverage and build (all exit 0). Not run in a browser; new design not applied yet.
-- Open gaps from A (fix at integration): saved content is not validated against the editor schema and has no size limit.
+- Stories A, B, C and D: merged into main.
+- Integration: saved content is now validated against the editor schema and size-limited. New visual direction applied.
+- Checked by AI only, in a cloud container with a local database: type check, unit and API tests (100% src/lib), build, one browser test of the main path (Chromium), and a look at the home and editor screens.
+- Not proven: deployment, Turso, the Owner's run of QA.md, a real Word file, Firefox, Safari, mobile, a shared editor typing and saving.

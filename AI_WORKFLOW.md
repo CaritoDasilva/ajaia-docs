@@ -6,7 +6,7 @@
 - Claude (lead session): spec, traceability, contracts, integration, checks.
 - la_patrona (my own orchestration plugin): story split, file territories, memory packets, gates.
 - Four Claude subagents in parallel: Sonnet for access/API and editor, Haiku for import and home/sharing.
-- Claude Design for the UI direction; Vercel connector for deployment.
+- Claude Design for the UI direction; Vercel connector to inspect the team and project (deployment pending).
 
 ## Where it sped things up
 Contracts were frozen first, so four stories ran at the same time without editing the same files.
