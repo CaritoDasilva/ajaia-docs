@@ -152,8 +152,9 @@ Only the lead edits SPEC.md, contracts, package.json and globals.css, so no two 
 - Deployed to https://ajaia-docs-xi-five.vercel.app with Turso (Node 22). Checked by AI on the live URL through the API: create, save, stale save rejected (409), reopen, share, editor cannot share (403), outsider gets 404, .md import.
 - Stories A, B, C and D: merged into main.
 - Integration: saved content is now validated against the editor schema and size-limited. New visual direction applied.
-- Checked by AI only, in a cloud container with a local database: type check, unit and API tests (100% src/lib), build, one browser test of the main path (Chromium), and a look at the home and editor screens.
-- Not proven: the live UI driven by a person, the Owner's run of QA.md, a real Word file, Firefox, Safari, mobile, a shared editor typing and saving.
+- Checked by AI only, in a cloud container with a local database: type check, unit and API tests (100% src/lib), build, two browser tests (Chromium), and a look at the home and editor screens.
+- Owner's manual run of the complete flow: choose a user, import, create and edit a document, share, persistence, success and error messages, required features.
+- Not proven: a real Word file, Firefox, Safari, mobile.
 
 ## 11. Visual refinement (approved by the Owner)
 Reference: the "Ajaia Docs refined UI" prototype (Home, Editor, Share dialog). Presentation only.

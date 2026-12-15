@@ -1,13 +1,11 @@
 # AI workflow note
 
-> DRAFT. Items marked [OWNER] must be written by me from what I actually did.
-
 ## Tools
 - Claude (lead session): spec, traceability, contracts, integration, checks.
 - la_patrona (my own orchestration plugin): story split, file territories, memory packets, gates.
 - Four Claude subagents in parallel: Sonnet for access/API and editor, Haiku for import and home/sharing.
 - Second round: a backend reviewer and a frontend reviewer subagent (read only, asked to reproduce findings), then fix and feature subagents with separate file areas.
-- Claude Design for the UI direction; Vercel connector to inspect the team and project (deployment pending).
+- Claude Design for the UI direction; Vercel connector to inspect the project and its deployments.
 
 ## Where it sped things up
 Contracts were frozen first, so four stories ran at the same time without editing the same files.
@@ -23,5 +21,5 @@ Each story kept a board file to report progress and ask for contract changes.
 - Rejected: a proposed change that made headings start at the cursor. I kept the Google Docs behaviour.
 
 ## How it was verified
-- Automated: type check, unit and API tests with 100% coverage on `src/lib`, the API routes and the autosaver (UI components are not unit tested), one browser test of the main path.
-- [OWNER] what I ran and saw myself (QA.md). Anything not ticked there is checked by AI only.
+- Automated: type check, unit and API tests with 100% coverage on `src/lib`, the API routes and the autosaver (UI components are not unit tested), two browser tests (main path; import into a draft and attachments).
+- Manual, by me: I ran the complete flow. I picked a user, imported a document, created a new one and edited it, and tested sharing, persistence, the error and success messages, and the features asked for in the requirements.
