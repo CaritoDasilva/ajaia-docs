@@ -62,11 +62,12 @@ export function EditorPage({ id }: { id: string }) {
       aria-label="All documents"
       title="All documents"
       onClick={(event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return; // opens elsewhere: this page stays
         const status = peekSaver(id)?.getState().status;
         const stuck = status === "error" || status === "conflict";
-        if (stuck && !window.confirm("Your latest changes are not saved. Leave this page anyway?")) {
-          event.preventDefault();
-        }
+        if (!stuck) return;
+        if (window.confirm("Your latest changes are not saved. Leave this page anyway?")) discardSaver(id);
+        else event.preventDefault();
       }}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
