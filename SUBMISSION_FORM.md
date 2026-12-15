@@ -4,6 +4,10 @@
 - Live product: https://ajaia-docs-xi-five.vercel.app
 - Drive folder (source, notes): [DRIVE LINK]
 - Walkthrough video: [VIDEO LINK]
+- UI prototype (sample data): https://ajaia-docs-xi-five.vercel.app/prototype/index.html
+
+## How the UI was designed
+The visual refinement started as a three-screen prototype (home, editor, share). I approved it, it was written into the spec as acceptance criteria, and only then applied to the front end.
 
 ## Test accounts
 No passwords: sign-in is simulated. Pick **Ana**, **Bruno** or **Carla** at the top of the home page.
