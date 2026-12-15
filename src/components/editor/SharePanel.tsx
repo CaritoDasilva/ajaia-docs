@@ -47,7 +47,6 @@ export function SharePanel({ detail, onSharedWith }: Props) {
       <button
         ref={buttonRef}
         type="button"
-        className="primary"
         aria-haspopup="dialog"
         onClick={() => {
           dialogRef.current?.showModal();

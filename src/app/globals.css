@@ -18,8 +18,13 @@ a { color: var(--navy); }
 button, select, input { font: inherit; font-weight: 500; min-height: 44px; border: 1px solid var(--control-line); border-radius: 10px; background: var(--surface); color: var(--ink); }
 button { padding: 0 18px; cursor: pointer; }
 select { padding: 0 14px; border-radius: 14px; }
+button { transition: background-color .12s, transform .06s; }
+button:hover:enabled { background: var(--page); }
+button:active:enabled { background: var(--wash); transform: translateY(1px); }
 button:disabled { opacity: .5; cursor: default; }
 button.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+button.primary:hover:enabled { background: #0a2c8f; }
+button.primary:active:enabled { background: #2a55c9; border-color: #2a55c9; }
 :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; margin-bottom: 12px; overflow-wrap: anywhere; }

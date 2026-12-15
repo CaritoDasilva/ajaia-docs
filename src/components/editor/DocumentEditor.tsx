@@ -93,7 +93,7 @@ export function DocumentEditor({ detail, onReload, barStart, barEnd }: Props) {
         start={barStart}
         end={
           <>
-            <button type="button" title="Save (Ctrl+S)" disabled={!editor || unreadable || conflict} onClick={saveNow}>
+            <button type="button" className="primary" title="Save (Ctrl+S)" disabled={!editor || unreadable || conflict} onClick={saveNow}>
               Save
             </button>
             {barEnd}
