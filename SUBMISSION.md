@@ -8,4 +8,4 @@
 - Uploads: new document from a file, import into a draft, attachments
 - QA.md: manual check of the live product
 - Live URL: https://ajaia-docs-xi-five.vercel.app
-- Walkthrough video URL (video.txt): [PENDING]
+- Walkthrough video URL (video.txt): https://youtu.be/xtrhvwMdkLA
