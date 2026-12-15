@@ -136,3 +136,14 @@ Only the lead edits SPEC.md, contracts, package.json and globals.css, so no two 
 - Integration: saved content is now validated against the editor schema and size-limited. New visual direction applied.
 - Checked by AI only, in a cloud container with a local database: type check, unit and API tests (100% src/lib), build, one browser test of the main path (Chromium), and a look at the home and editor screens.
 - Not proven: the live UI driven by a person, the Owner's run of QA.md, a real Word file, Firefox, Safari, mobile, a shared editor typing and saving.
+
+## 11. Visual refinement (approved by the Owner)
+Reference: the "Ajaia Docs refined UI" prototype (Home, Editor, Share dialog). Presentation only.
+
+Acceptance criteria:
+- Thin light borders (#e6ebf4), 10-14px corners; navy #001d6b, ink #0b1226, muted #55607a, accent wash #eaf2fd, page #f7f9fd. Poppins headings, Inter body.
+- Home: user switcher in the top bar; title with "Upload file" and "New document" actions; upload limits stay visible; each list is one block with row dividers; dashed empty state.
+- Editor: back arrow, title and save status in one top bar, Share on the right; compact icon toolbar with a visible pressed state; text on a paper sheet.
+- Share: a modal dialog over the document with a close button, person rows and Give/Remove access.
+- No change to API, data, autosave or access rules. Controls keep their accessible names; keyboard use keeps working.
+- Usable at phone width. Typecheck, coverage, build and the main-path test still pass.
