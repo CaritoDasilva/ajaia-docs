@@ -1,6 +1,6 @@
 # Submission contents
-- Ajaia Docs source.zip: the whole project (source, tests, docs); the files below are inside it, main notes also loose in this folder
-- Source code (this folder)
+- Ajaia Docs source.zip: the whole project; every item below is inside it (main notes are also loose in this folder)
+- Source code and tests
 - README.md: setup, run, test accounts, limits, next steps
 - ARCHITECTURE.md and docs/DIAGRAMS.md
 - AI_WORKFLOW.md
