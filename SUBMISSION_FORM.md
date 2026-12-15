@@ -31,5 +31,13 @@ To review sharing: create a document as Ana, share it with Bruno, then switch to
 ## Next with another 2-4 hours
 Real sign-in, a read-only role, a delete button, export to Markdown.
 
+## AI-native workflow
+- **Tools:** Claude (lead), parallel subagents (Sonnet, Haiku), my la_patrona orchestration plugin, Claude Design, Vercel connector.
+- **Sped up:** four stories built at once over frozen contracts; expert reviewer agents; tests, diagrams and video editing.
+- **Changed or rejected:** fixed a silent overwrite in autosave, unbounded file conversion, stored `javascript:` links and unsaved text shown to another user; rejected headings starting at the cursor.
+- **Verified:** tests with 100% coverage on the logic and API, two browser tests, my manual run of the complete flow, and an approved prototype. UI components have no unit tests.
+
+Full note: AI_WORKFLOW.md.
+
 ## Run locally
 `npm install` then `npm run dev` (Node 22). Details in README.md.
