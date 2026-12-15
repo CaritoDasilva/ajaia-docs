@@ -1,5 +1,5 @@
 import { requireRole } from "@/lib/access";
-import { assertValidContent } from "@/lib/content";
+import { normaliseContent } from "@/lib/content";
 import { patchDocumentSchema } from "@/lib/contracts";
 import { getDb } from "@/lib/db";
 import { deleteDocument, getDocument, updateDocument } from "@/lib/documents";
@@ -26,7 +26,7 @@ export async function PATCH(request: Request, { params }: Context) {
     const { id } = await params;
     await requireRole(db, id, user.id); // before reading the body: outsiders learn nothing
     const patch = await parseJson(request, patchDocumentSchema);
-    if (patch.content) assertValidContent(patch.content);
+    if (patch.content) patch.content = normaliseContent(patch.content);
     return Response.json(await updateDocument(db, id, user.id, patch));
   } catch (error) {
     return errorResponse(error);
