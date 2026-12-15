@@ -3,11 +3,13 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiClientError } from "@/components/api-client";
 import { useToast } from "@/components/toast/ToastProvider";
+import { useMounted } from "@/components/use-mounted";
 import styles from "./home.module.css";
 
 /** The home actions: the upload control, the buttons passed as children, and the upload limits. */
 export function ImportControl({ children }: { children?: ReactNode }) {
   const router = useRouter();
+  const mounted = useMounted();
   const inputId = useId();
   const limitsId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -21,7 +23,7 @@ export function ImportControl({ children }: { children?: ReactNode }) {
       form.append("file", file);
       const { id } = await api<{ id: string }>("/api/import", { method: "POST", body: form });
       toast.success("File imported");
-      router.push(`/documents/${id}`);
+      if (mounted.current) router.push(`/documents/${id}`);
     } catch (e) {
       toast.error(e instanceof ApiClientError ? e.message : "Could not import this file. Try again.");
       setBusy(false);

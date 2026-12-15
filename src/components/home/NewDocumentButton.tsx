@@ -3,9 +3,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiClientError } from "@/components/api-client";
 import { useToast } from "@/components/toast/ToastProvider";
+import { useMounted } from "@/components/use-mounted";
 
 export function NewDocumentButton() {
   const router = useRouter();
+  const mounted = useMounted();
   const [busy, setBusy] = useState(false);
   const toast = useToast();
 
@@ -17,7 +19,7 @@ export function NewDocumentButton() {
         method: "POST",
         body: JSON.stringify({}),
       });
-      router.push(`/documents/${id}`);
+      if (mounted.current) router.push(`/documents/${id}`);
     } catch (e) {
       toast.error(e instanceof ApiClientError ? e.message : "Could not create a document. Try again.");
       setBusy(false);
