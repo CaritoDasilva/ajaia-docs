@@ -4,6 +4,10 @@ A lightweight collaborative document editor: write, format, import a file and sh
 
 Live URL: https://ajaia-docs-xi-five.vercel.app
 
+![System overview](docs/overview.svg)
+
+Detail: [ARCHITECTURE.md](ARCHITECTURE.md), [diagrams](docs/DIAGRAMS.md) and [ADR-001](docs/ADR-001-attachment-storage.md).
+
 ## Test accounts
 No passwords. Sign-in is **simulated**: pick a user on the home page.
 

@@ -1,5 +1,7 @@
 # Architecture note
 
+![System overview: browser, server layers, database and three design decisions](docs/overview.svg)
+
 ## What was prioritized
 1. **Not losing work.** Autosave sends one request at a time and every save carries a version number.
    The server applies it only if the version still matches, otherwise it answers 409.
