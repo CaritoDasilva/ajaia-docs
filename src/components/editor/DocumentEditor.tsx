@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { EMPTY_DOC, type DocNode, type DocumentDetail } from "@/lib/contracts";
 import { useToast } from "@/components/toast/ToastProvider";
 import { editorExtensions } from "@/lib/editor/extensions";
+import { Attachments } from "./Attachments";
 import { openSaver } from "./autosaver";
 import { ConflictNotice } from "./ConflictNotice";
 import { EditorBar } from "./EditorBar";
@@ -159,6 +160,7 @@ export function DocumentEditor({ detail, onReload, barStart, barEnd }: Props) {
             <EditorContent editor={editor} />
           </>
         )}
+        {editor && <Attachments documentId={detail.id} role={detail.role} />}
       </main>
     </>
   );
