@@ -16,7 +16,11 @@ Next.js route handlers  -> validation (Zod) -> access -> data
    |
 libSQL: local file in development, Turso in production
 ```
-Tables: `users`, `documents` (content as TipTap JSON, version), `shares`.
+Tables: `users`, `documents` (content as TipTap JSON, version), `shares`, `attachments` (bytes, at most 10 files of 1 MB per document).
+
+Layers: route handlers deal only with HTTP (session, input, status codes); `src/lib` holds the rules (documents, sharing, attachments, import); SQL is parameterised.
+
+SOLID, honestly: single responsibility holds (small modules, thin routes). The database client is passed in, so tests use an in-memory one, but the logic depends on libSQL directly (no repository layer), throws HTTP errors, and picks file converters with a `switch`. A repository layer and domain errors are the next step if this grew.
 
 ## Tradeoffs
 | Choice | Why | Cost |
@@ -25,6 +29,14 @@ Tables: `users`, `documents` (content as TipTap JSON, version), `shares`.
 | Mock sign-in | Lets reviewers test sharing at once | Not secure |
 | Content stored as editor JSON | Keeps structure exactly | Tied to the TipTap schema |
 | libSQL | Zero setup locally, same code hosted | Small-scale oriented |
+
+## Input checks
+The server checks session, access, route ids, JSON type and size, content depth and attributes, and upload type, size and unzipped size. The browser repeats the file checks to fail early; the server never relies on it.
+
+## Known limits
+- Attachment type is judged by extension; contents are not inspected. No per-user quota.
+- Keyboard focus can be lost after sharing or switching user.
+- On mobile, edits made while a save is in flight may be lost if the tab is closed.
 
 ## Left out on purpose
 Real-time collaboration, comments, version history, folders, images, tables.

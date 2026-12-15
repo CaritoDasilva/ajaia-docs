@@ -14,9 +14,10 @@ No passwords: sign-in is simulated. Pick **Ana**, **Bruno** or **Carla** at the 
 To review sharing: create a document as Ana, share it with Bruno, then switch to Bruno. Carla cannot open it.
 
 ## What works
-- Create, rename, edit, autosave and reopen documents.
+- Create, rename, edit, autosave (plus a Save button) and reopen documents.
 - Bold, italic, underline, headings, bulleted and numbered lists.
-- Import .txt, .md and .docx (up to 1 MB) as a new document.
+- All three upload paths (up to 1 MB): .txt, .md or .docx as a new document; the same types imported into an open draft; attachments on a document (also .pdf, .png, .jpg).
+- Success and error notifications, and input checks on server and browser.
 - Owner and editor sharing, "My documents" and "Shared with me", access checked on the server.
 - Persistence in Turso (libSQL); stale saves are rejected instead of overwriting.
 
@@ -24,6 +25,7 @@ To review sharing: create a document as Ana, share it with Bruno, then switch to
 - No real authentication and no real-time co-editing.
 - Images and tables are dropped on import.
 - Deleting a document exists in the API only.
+- Attachment contents are not inspected (type by extension).
 
 ## Next with another 2-4 hours
 Real sign-in, a read-only role, a delete button, export to Markdown.
