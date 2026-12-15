@@ -13,6 +13,12 @@ export function ImportIntoDraft({ editor, disabled }: { editor: Editor; disabled
   const limitsId = useId();
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
+  const placedCursor = useRef(false);
+  useEffect(() => {
+    const placed = () => void (placedCursor.current = true);
+    editor.on("focus", placed);
+    return () => void editor.off("focus", placed);
+  }, [editor]);
   const blocked = useRef(disabled); // read when the answer arrives, not when the file was chosen
   useEffect(() => {
     blocked.current = disabled;
@@ -36,7 +42,11 @@ export function ImportIntoDraft({ editor, disabled }: { editor: Editor; disabled
       const nodes = editor.schema.nodeFromJSON(content);
       nodes.check(); // content the editor cannot hold must not switch it to "unreadable"
       // A single position, the end of any selection, so selected text is never replaced.
-      const added = editor.chain().focus().insertContentAt(editor.state.selection.to, nodes.content).run();
+      // Until the user has placed the cursor it sits at the top; the file then goes after the text.
+      const end = editor.state.doc.content.size;
+      // An empty document is replaced, so no blank line is left above the file.
+      const at = editor.isEmpty ? { from: 0, to: end } : placedCursor.current ? editor.state.selection.to : end;
+      const added = editor.chain().focus().insertContentAt(at, nodes.content).run();
       if (added) toast.success("File content added");
       else toast.error("Could not add this file. Try again.");
     } catch (e) {

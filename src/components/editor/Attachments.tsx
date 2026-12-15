@@ -4,7 +4,7 @@ import type { DocumentDetail, User } from "@/lib/contracts";
 import { api, ApiClientError } from "@/components/api-client";
 import { useToast } from "@/components/toast/ToastProvider";
 import { useMounted } from "@/components/use-mounted";
-import { ATTACHMENT_EXTENSIONS, MAX_ATTACHMENTS, type Attachment } from "./attachment-types";
+import { ATTACHMENT_EXTENSIONS, MAX_ATTACHMENTS, type Attachment } from "@/lib/contracts";
 import styles from "./editor.module.css";
 
 const size = (bytes: number) =>
