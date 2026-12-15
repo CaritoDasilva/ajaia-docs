@@ -1,6 +1,6 @@
 # Ajaia Docs: architecture diagrams
 
-Ajaia Docs is a small collaborative document editor. People write and format documents, upload a `.txt`, `.md` or `.docx` file, and share documents with a teammate. Everything below is drawn from the code in the repository.
+Ajaia Docs is a small collaborative document editor. People write and format documents, share them with a teammate, and use files in three ways: as a new document, imported into an open draft, or attached to a document. Everything below is drawn from the code in the repository.
 
 Sign-in is simulated: the person picks one of three seeded users (Ana, Bruno, Carla), and a cookie named `uid` remembers the choice. This is not real security.
 
@@ -42,6 +42,13 @@ flowchart TD
   de --> ti["TitleInput"]
   de --> ss["SaveStatus"]
   de --> cn["ConflictNotice"]
+  de --> iid["ImportIntoDraft<br/>Import file"]
+  ep --> att["Attachments<br/>list, attach, download, remove"]
+  pick["pickFile<br/>check type and size"]
+  ic --> pick
+  iid --> pick
+  att --> pick
+  toast["ToastProvider<br/>success and error messages"]
   de --> saver["autosaver.ts<br/>save queue"]
   sp --> sd["ShareDialog"]
   api["api-client.ts<br/>one fetch helper"]
@@ -49,6 +56,8 @@ flowchart TD
   dl -->|"GET /api/documents"| api
   nd -->|"POST /api/documents"| api
   ic -->|"POST /api/import"| api
+  iid -->|"POST /api/convert"| api
+  att -->|"GET, POST, DELETE attachments"| api
   ep -->|"GET /api/documents/id"| api
   saver -->|"PATCH /api/documents/id"| api
   sp -->|"GET /api/session and document"| api
@@ -56,7 +65,7 @@ flowchart TD
   cn -.->|"reload latest"| ep
 ```
 
-There are two pages. The home page lists documents and holds the user switcher, the upload button and the new-document button. The editor page holds the text editor, the autosave status and the share dialog. Every component reaches the server through one small helper, and the autosaver is the only part that sends text while someone is typing.
+There are two pages. The home page lists documents and holds the user switcher, the upload button and the new-document button. The editor page holds the text editor, the Save button and save status, the import control, the attachments section and the share dialog. The three upload controls check the chosen file with the same utility, `pickFile`, before sending it. Actions report success or failure through toast messages. Every component reaches the server through one small helper (downloads are plain links), and the autosaver is the only part that sends document text.
 
 ---
 
@@ -68,9 +77,11 @@ There are two pages. The home page lists documents and holds the user switcher, 
 flowchart TD
   req(["Request reaches a route handler"]) --> kind{"Which route?"}
   kind -->|"GET or POST /api/session"| sess["Sign-in route<br/>POST checks body with Zod, no sign-in needed"]
-  kind -->|"Documents, shares and import"| auth{"Signed in?<br/>uid cookie matches a user"}
+  kind -->|"Every other route"| auth{"Signed in?<br/>uid cookie matches a user"}
   auth -->|"no"| e401["401 unauthenticated"]
-  auth -->|"yes"| action{"Which action?"}
+  auth -->|"yes"| ids{"Route ids well formed?"}
+  ids -->|"no"| e404i["404 not found"]
+  ids -->|"yes, or none"| action{"Which action?"}
   action -->|"Create document"| zodc["Zod check of body"]
   action -->|"List documents"| listq["Query owned and shared rows"]
   action -->|"Read one document"| readacc["Access rule in the query<br/>owner or shared"]
@@ -85,8 +96,11 @@ flowchart TD
   oacc -->|"no access at all"| e404o["404 not found"]
   oacc -->|"shared editor"| e403["403 forbidden"]
   oacc -->|"owner"| owner["Change runs in the database"]
-  action -->|"Import file"| imp["File checks<br/>type, empty, size, then convert"]
-  zodc --> db[("libSQL database<br/>users, documents, shares")]
+  action -->|"Import or convert a file"| imp["Body size, file type and size,<br/>unzip and tag limits, then convert"]
+  action -->|"Attachments"| att["Access rule<br/>10 files of 1 MB per document"]
+  att -->|"no access"| e404a["404 not found"]
+  zodc --> db[("libSQL database<br/>users, documents, shares, attachments")]
+  att --> db
   listq --> db
   readacc --> db
   ver -->|"yes"| db
@@ -95,7 +109,7 @@ flowchart TD
   sess --> db
 ```
 
-Every request first asks who is signed in, except the sign-in route. Each action then runs its own checks: the body is validated, then access is decided, then the database is changed. An outsider gets the same "not found" answer as for a document that does not exist. The PATCH route checks access before it even reads the body, so an outsider learns nothing from the body's validity.
+Every request first asks who is signed in, except the sign-in route, and then rejects malformed ids. Each action then runs its own checks before the database is changed. JSON bodies must be declared as JSON and stay under 2.5 MB. Saved content is checked for depth and schema, and only http, https and mailto links are kept. An outsider gets the same "not found" answer as for a document that does not exist. The PATCH route checks access before it even reads the body, so an outsider learns nothing from the body's validity.
 
 ### 3b. Data model
 
@@ -104,6 +118,8 @@ erDiagram
   USERS ||--o{ DOCUMENTS : "owns"
   USERS ||--o{ SHARES : "is given access"
   DOCUMENTS ||--o{ SHARES : "is shared through"
+  DOCUMENTS ||--o{ ATTACHMENTS : "carries"
+  USERS ||--o{ ATTACHMENTS : "uploads"
   USERS {
     text id PK
     text name
@@ -123,9 +139,18 @@ erDiagram
     text user_id PK
     text created_at
   }
+  ATTACHMENTS {
+    text id PK
+    text document_id FK
+    text uploader_id FK
+    text name
+    int size
+    blob data
+    text created_at
+  }
 ```
 
-There are three tables. A user can own many documents. A document can be shared with many users, and each share is a row in the `shares` table, so a pair of document and user appears only once. The document's text is stored as TipTap JSON, and its `version` number goes up by one on every successful save.
+There are four tables. A user can own many documents. A document can be shared with many users, and each share is a row in the `shares` table, so a pair of document and user appears only once. The document's text is stored as TipTap JSON, and its `version` number goes up by one on every successful save. Attachment bytes are stored in the database and are deleted with their document ([ADR-001](ADR-001-attachment-storage.md)).
 
 ---
 
@@ -202,6 +227,55 @@ An upload is checked in a fixed order: the person must be signed in, then the ty
 
 ---
 
+### 4c. Import into an open draft
+
+```mermaid
+sequenceDiagram
+  actor P as Person
+  participant E as Editor, ImportIntoDraft
+  participant C as POST /api/convert
+  participant S as Autosaver
+  participant A as PATCH route
+  P->>E: Import file
+  E->>E: pickFile checks type and size
+  E->>C: POST form with the file
+  C-->>E: editor JSON, nothing saved
+  E->>E: insert at the cursor, never over selected text
+  E->>S: content changed
+  S->>A: PATCH with current version
+```
+
+The server only converts the file. The editor inserts the result and the normal autosave stores it, so importing follows the same version rule as typing.
+
+### 4d. Attachments
+
+```mermaid
+sequenceDiagram
+  actor P as Owner or shared editor
+  participant U as Attachments section
+  participant R as Attachment routes
+  participant D as Database
+  P->>U: Attach file
+  U->>U: pickFile checks type and size
+  U->>R: POST form with the file
+  R->>D: one insert that checks access and the limit of 10
+  alt No row inserted
+    R-->>U: 404 no access, or 409 too many
+  else Stored
+    R-->>U: 201 with name, size and uploader
+  end
+  P->>U: Download
+  U->>R: GET one attachment
+  R-->>U: bytes as a download, never rendered
+  P->>U: Remove
+  U->>R: DELETE
+  R-->>U: 204, or 403 unless owner or uploader
+```
+
+Access is decided on the server for every attachment request. The type is judged by the file extension only.
+
+---
+
 ## 5. User flow
 
 ```mermaid
@@ -215,7 +289,8 @@ flowchart TD
   act -->|"Open a document"| open["Editor opens with latest saved text"]
   newdoc --> open
   upl --> open
-  open --> edit["Type and format<br/>autosave shows Saving then Saved"]
+  open --> edit["Type and format<br/>autosave, or Save and Ctrl+S"]
+  edit --> files["Import a file into the draft<br/>or attach, download and remove files"]
   edit --> stale{"Someone saved a newer version?"}
   stale -->|"yes"| conflict["Could not save<br/>editing turned off"]
   conflict --> reload["Reload latest version<br/>unsaved changes are removed"]
@@ -227,4 +302,4 @@ flowchart TD
   outsider(["Outsider, not on the share list"]) --> notfound["Opening the link shows<br/>Document not found"]
 ```
 
-A person picks a user, then creates, uploads or opens a document. The owner can share it with teammates, and a shared editor can edit it but cannot share it. An outsider who opens the link sees "Document not found", the same as for a document that does not exist.
+A person picks a user, then creates, uploads or opens a document, and can bring files into it or attach them. The owner can share it with teammates, and a shared editor can edit it but cannot share it. An outsider who opens the link sees "Document not found", the same as for a document that does not exist.

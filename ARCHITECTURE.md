@@ -42,5 +42,7 @@ The server checks session, access, route ids, JSON type and size, content depth 
 ## Left out on purpose
 Real-time collaboration, comments, version history, folders, images, tables.
 
+Decision record: [docs/ADR-001-attachment-storage.md](docs/ADR-001-attachment-storage.md).
+
 Diagrams (system, front end, back end, data model, autosave and import sequences, user flow): [docs/DIAGRAMS.md](docs/DIAGRAMS.md).
 The order of checks varies by route; the diagrams show each one.
