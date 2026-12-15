@@ -42,7 +42,7 @@ export function HomeView() {
   return (
     <>
       <header className={styles.header}>
-        <h1>Ajaia Docs</h1>
+        <h1>Documents</h1>
       </header>
       <UserSwitcher
         user={session.user}
