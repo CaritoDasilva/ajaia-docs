@@ -50,12 +50,14 @@ export function ShareDialog({ documentId, users, sharedWith, onChange }: ShareDi
             const busy = busyUserId === user.id;
             return (
               <li key={user.id} className={styles.row}>
-                <span>
+                <span className={styles.avatar} aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
+                <span className={styles.person}>
                   <span className={styles.name}>{user.name}</span>
-                  <span className="muted"> {user.email}</span>
+                  <span className={styles.detail}>
+                    {user.email} · {hasAccess ? "Can edit" : "No access"}
+                  </span>
                 </span>
                 <span className={styles.actions}>
-                  <span className="muted">{hasAccess ? "Can edit" : "No access"}</span>
                   {hasAccess ? (
                     <button type="button" disabled={busy} onClick={() => void changeAccess(user, false)}>
                       {busy ? "Removing…" : "Remove access"}

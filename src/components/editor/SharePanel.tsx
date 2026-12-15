@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { DocumentDetail, User } from "@/lib/contracts";
 import { api } from "@/components/api-client";
 import { ShareDialog } from "@/components/share/ShareDialog";
@@ -16,6 +16,9 @@ export function SharePanel({ detail, onSharedWith }: Props) {
   const [users, setUsers] = useState<User[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isOwner = detail.role === "owner";
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -37,27 +40,55 @@ export function SharePanel({ detail, onSharedWith }: Props) {
       .catch(() => setError("Could not refresh the list. Reload the page to see who has access."));
   }, [detail.id, onSharedWith]);
 
-  if (!isOwner) return <p className="muted">Shared by {detail.ownerName}</p>;
+  if (!isOwner) return <p className={styles.sharedBy}>Shared by {detail.ownerName}</p>;
 
   return (
     <>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="primary"
+        aria-haspopup="dialog"
+        onClick={() => {
+          dialogRef.current?.showModal();
+          setOpen(true);
+        }}
+      >
         Share
       </button>
-      {open && (
-        <section className={`card ${styles.share}`} aria-label="Share this document">
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          {users ? (
-            <ShareDialog documentId={detail.id} users={users} sharedWith={detail.sharedWith} onChange={refresh} />
-          ) : (
-            !error && <p className="muted">Loading people...</p>
-          )}
-        </section>
-      )}
+      {/* Escape closes a modal dialog by itself; both ways of closing end up in onClose. */}
+      <dialog
+        ref={dialogRef}
+        className={styles.share}
+        aria-labelledby={titleId}
+        onClose={() => {
+          setOpen(false);
+          buttonRef.current?.focus();
+        }}
+      >
+        <div className={styles.shareHeader}>
+          <h2 id={titleId}>Share this document</h2>
+          <button type="button" className={styles.close} aria-label="Close" onClick={() => dialogRef.current?.close()}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        {open && (
+          <>
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            {users ? (
+              <ShareDialog documentId={detail.id} users={users} sharedWith={detail.sharedWith} onChange={refresh} />
+            ) : (
+              !error && <p className="muted">Loading people...</p>
+            )}
+          </>
+        )}
+      </dialog>
     </>
   );
 }
