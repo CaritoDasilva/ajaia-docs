@@ -12,14 +12,15 @@ const MAX_WAIT_MS = 5000; // save even if the user never stops typing
 const MAX_RETRY_MS = 15000;
 const KEEPALIVE_LIMIT = 60_000; // browsers refuse keepalive bodies above 64 KB
 
-const matches = (server: DocumentDetail, patch: Patch) =>
-  (patch.title === undefined || server.title === patch.title) &&
-  (patch.content === undefined || JSON.stringify(server.content) === JSON.stringify(patch.content));
+// The whole document has to match: a field we did not send may hold someone else's change.
+const matches = (server: DocumentDetail, expected: Required<Patch>) =>
+  server.title === expected.title && JSON.stringify(server.content) === JSON.stringify(expected.content);
 
 export class Autosaver {
   local: Required<Patch>; // what the user sees, saved or not
   version: number;
 
+  private confirmed: Required<Patch>; // the document as the server last showed it at `version`
   private pending: Patch | null = null;
   private saving = false;
   private stopped = false;
@@ -36,6 +37,7 @@ export class Autosaver {
     this.url = `/api/documents/${encodeURIComponent(id)}`;
     this.version = detail.version;
     this.local = { title: detail.title, content: detail.content };
+    this.confirmed = this.local;
   }
 
   get dirty() {
@@ -72,7 +74,7 @@ export class Autosaver {
       const body = JSON.stringify({ version: this.version, ...batch });
       const keepalive = new TextEncoder().encode(body).length < KEEPALIVE_LIMIT; // survives closing the tab
       const saved = await api<DocumentDetail>(this.url, { method: "PATCH", body, keepalive });
-      this.accept(saved.version);
+      this.accept(saved);
     } catch (error) {
       this.pending = { ...batch, ...(this.pending as Patch | null) }; // newer edits win
       this.dirtySince = Date.now();
@@ -98,8 +100,9 @@ export class Autosaver {
     this.guard();
   }
 
-  private accept(version: number) {
-    this.version = version;
+  private accept(server: DocumentDetail) {
+    this.version = server.version;
+    this.confirmed = { title: server.title, content: server.content };
     this.failures = 0;
     this.unconfirmed = [];
   }
@@ -110,8 +113,8 @@ export class Autosaver {
       if (this.unconfirmed.length > 0) {
         try {
           const server = await api<DocumentDetail>(this.url, { cache: "no-store" });
-          if (server.version === this.version + 1 && this.unconfirmed.some((p) => matches(server, p))) {
-            this.accept(server.version);
+          if (server.version === this.version + 1 && this.unconfirmed.some((p) => matches(server, { ...this.confirmed, ...p }))) {
+            this.accept(server);
             this.saving = false;
             return this.flush();
           }
