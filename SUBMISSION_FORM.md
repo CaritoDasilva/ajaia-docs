@@ -3,6 +3,7 @@
 ## Links
 - Live product: https://ajaia-docs-xi-five.vercel.app
 - Drive folder (source, notes): [DRIVE LINK]
+- Repository: https://github.com/CaritoDasilva/ajaia-docs
 - Walkthrough video: https://youtu.be/xtrhvwMdkLA
 - UI prototype (sample data): https://ajaia-docs-xi-five.vercel.app/prototype/index.html
 
