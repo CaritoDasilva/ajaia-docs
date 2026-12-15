@@ -16,6 +16,11 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS shares (
      document_id TEXT NOT NULL REFERENCES documents(id), user_id TEXT NOT NULL REFERENCES users(id),
      created_at TEXT NOT NULL, PRIMARY KEY (document_id, user_id))`,
+  `CREATE TABLE IF NOT EXISTS attachments (
+     id TEXT PRIMARY KEY, document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+     uploader_id TEXT NOT NULL REFERENCES users(id), name TEXT NOT NULL, size INTEGER NOT NULL,
+     data BLOB NOT NULL, created_at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS attachments_by_document ON attachments (document_id)`,
 ];
 
 export async function createDb(url: string, authToken?: string): Promise<Client> {
