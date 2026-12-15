@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { DocumentDetail, User } from "@/lib/contracts";
 import { ApiClientError, api } from "@/components/api-client";
 import { DocumentEditor } from "./DocumentEditor";
+import { EditorBar } from "./EditorBar";
 import { SharePanel } from "./SharePanel";
 import { discardSaver, peekSaver } from "./autosaver";
 import styles from "./editor.module.css";
@@ -54,41 +55,60 @@ export function EditorPage({ id }: { id: string }) {
     };
   }, [id, attempt]);
 
+  const back = (
+    <Link
+      href="/"
+      className={styles.back}
+      aria-label="All documents"
+      title="All documents"
+      onClick={(event) => {
+        const status = peekSaver(id)?.getState().status;
+        const stuck = status === "error" || status === "conflict";
+        if (stuck && !window.confirm("Your latest changes are not saved. Leave this page anyway?")) {
+          event.preventDefault();
+        }
+      }}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+    </Link>
+  );
+
+  if (load.state === "ready") {
+    return (
+      <DocumentEditor
+        key={revision}
+        detail={load.detail}
+        onReload={reload}
+        barStart={back}
+        barEnd={<SharePanel detail={load.detail} onSharedWith={setSharedWith} />}
+      />
+    );
+  }
+
   return (
-    <main>
-      <div className={`row spread ${styles.header}`}>
-        <Link
-          href="/"
-          onClick={(event) => {
-            const status = peekSaver(id)?.getState().status;
-            const stuck = status === "error" || status === "conflict";
-            if (stuck && !window.confirm("Your latest changes are not saved. Leave this page anyway?")) {
-              event.preventDefault();
-            }
-          }}
-        >
-          &larr; All documents
-        </Link>
-        {load.state === "ready" && <SharePanel detail={load.detail} onSharedWith={setSharedWith} />}
-      </div>
-      {load.state === "loading" && <p className="muted">Loading document...</p>}
-      {load.state === "not_found" && (
-        <div className="card">
-          <h1 className={styles.heading}>Document not found</h1>
-          <p>This document does not exist, or you do not have access to it.</p>
-        </div>
-      )}
-      {load.state === "error" && (
-        <div className="card">
-          <p className="error" role="alert">
-            Could not open the document. {load.message}
-          </p>
-          <button type="button" onClick={retry}>
-            Try again
-          </button>
-        </div>
-      )}
-      {load.state === "ready" && <DocumentEditor key={revision} detail={load.detail} onReload={reload} />}
-    </main>
+    <>
+      <EditorBar start={back} />
+      <main className={styles.main}>
+        {load.state === "loading" && <p className="muted">Loading document...</p>}
+        {load.state === "not_found" && (
+          <div className="card">
+            <h1 className={styles.heading}>Document not found</h1>
+            <p>This document does not exist, or you do not have access to it.</p>
+          </div>
+        )}
+        {load.state === "error" && (
+          <div className="card">
+            <p className="error" role="alert">
+              Could not open the document. {load.message}
+            </p>
+            <button type="button" onClick={retry}>
+              Try again
+            </button>
+          </div>
+        )}
+      </main>
+    </>
   );
 }
