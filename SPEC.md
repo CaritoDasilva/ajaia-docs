@@ -91,7 +91,7 @@ These are guesses, not measured data. The last block has no slack, so the cut or
 Never cut: server-side access checks, persistence in production, the Owner running the main path, honest "not done / not proven" notes.
 
 ## 6. Quality bar
-- Build fails below 100% coverage on the domain and access code (src/lib). UI is covered by the e2e test, not by the coverage number.
+- Build fails below 100% coverage on src/lib, the API routes and the autosaver. UI components are covered by the e2e test, not by the coverage number.
 - A check counts as verified only when the Owner saw it. Everything else is reported as "checked by AI only" or "not tested".
 - Small commits; one branch per parallel story.
 
