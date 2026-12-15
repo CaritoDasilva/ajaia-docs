@@ -49,8 +49,18 @@ Vercel, with the Turso integration from the Marketplace. Required variables:
 - Create, rename, edit and reopen documents.
 - Bold, italic, underline, headings 1-3, bulleted and numbered lists.
 - Autosave with visible status, plus a Save button (Ctrl/Cmd+S) to send changes right away. A stale save is rejected instead of overwriting.
-- Import `.txt`, `.md`, `.docx` (up to 1 MB) as a new document. Images and tables are not kept.
+- Three ways to upload a file (see [Uploading files](#uploading-files)).
 - Share with another user; "My documents" and "Shared with me"; access checked on the server.
+
+## Uploading files
+| Where | What it does | Types | Limits |
+|---|---|---|---|
+| Home, "Upload file" | creates a **new document** from the file | `.txt` `.md` `.docx` | 1 MB |
+| Editor, "Import file" | adds the file's text **into the open document** at the cursor; selected text is kept, and autosave saves the result | `.txt` `.md` `.docx` | 1 MB |
+| Editor, "Attach file" (under the page) | keeps the **file itself** next to the document for download; the text does not change | `.pdf` `.png` `.jpg` `.jpeg` `.txt` `.md` `.docx` | 1 byte to 1 MB, 10 files per document |
+
+The two text imports do not keep images or tables. Attachments can be downloaded by the owner and by everyone the
+document is shared with; the owner or the person who uploaded a file can remove it.
 
 ## Limits
 - No real authentication: anyone can act as any seeded user.
