@@ -26,10 +26,20 @@ npm run dev        # http://localhost:3000, data in ./local.db
 ## Checks
 ```bash
 npm run typecheck
-npm run coverage   # fails below 100% on src/lib (domain and access code)
+npm run coverage   # fails below 100% on the files listed below
 npx playwright install chromium
 npm run e2e        # main path in a real browser
+npm run smoke      # API path against a running app (default http://localhost:3000)
 ```
+The 100% threshold (statements, branches, functions, lines) covers only:
+- `src/lib/**/*.ts`: domain, access and import code;
+- `src/app/api/**/*.ts`: the API route handlers;
+- `src/components/editor/autosaver.ts`: the save queue.
+
+UI components and pages are **not unit tested**; the browser test covers only the main path through them.
+
+`smoke` needs a started app; set `SMOKE_URL` for another address. It creates a document as Ana and deletes
+only that one at the end. If the create request gets no answer, a `smoke-<timestamp>` document may remain.
 
 ## Deploy
 Vercel, with the Turso integration from the Marketplace. Required variables:
