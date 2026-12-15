@@ -51,6 +51,11 @@ describe("stored content", () => {
     },
   );
 
+  it("leaves no empty mark list behind", async () => {
+    const { stored } = await save(doc(p(text("a", link("javascript:1")))));
+    expect(JSON.parse(stored)).toEqual(doc(p(text("a"))));
+  });
+
   it.each(["http://a.b", "https://a.b", "MAILTO:a@b.c"])("keeps %s", async (href) => {
     const { stored } = await save(doc(p(text("a", link(href)))));
     expect(stored).toContain(href);
@@ -60,6 +65,7 @@ describe("stored content", () => {
     doc({ type: "heading", attrs: { level: "<x>" } }),
     doc({ type: "heading", attrs: { level: 4 } }),
     doc({ type: "orderedList", attrs: { start: { a: 1 } }, content: [{ type: "listItem", content: [p()] }] }),
+    doc({ type: "orderedList", attrs: { start: 1.5 }, content: [{ type: "listItem", content: [p()] }] }),
     doc({ type: "codeBlock", attrs: { language: { a: 1 } } }),
     doc(p(text("a", link("https://a.b", { target: ["x"] })))),
   ])("refuses a bad attribute %#", async (content) => {
