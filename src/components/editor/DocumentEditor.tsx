@@ -7,6 +7,7 @@ import { editorExtensions } from "@/lib/editor/extensions";
 import { openSaver } from "./autosaver";
 import { ConflictNotice } from "./ConflictNotice";
 import { EditorBar } from "./EditorBar";
+import { ImportIntoDraft } from "./ImportIntoDraft";
 import { SaveStatus } from "./SaveStatus";
 import { TitleInput } from "./TitleInput";
 import { Toolbar } from "./Toolbar";
@@ -144,13 +145,17 @@ export function DocumentEditor({ detail, onReload, barStart, barEnd }: Props) {
         {!editor ? (
           <p className="muted">Loading editor...</p>
         ) : unreadable ? (
-          <p className="error" role="alert">
-            Part of this document cannot be shown, so editing is turned off to keep it safe.
-          </p>
+          <>
+            <p className="error" role="alert">
+              Part of this document cannot be shown, so editing is turned off to keep it safe.
+            </p>
+            <ImportIntoDraft editor={editor} disabled />
+          </>
         ) : (
           <>
             {conflict && <ConflictNotice onReload={onReload} />}
             <Toolbar editor={editor} disabled={conflict} />
+            <ImportIntoDraft editor={editor} disabled={conflict} />
             <EditorContent editor={editor} />
           </>
         )}
