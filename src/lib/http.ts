@@ -35,6 +35,16 @@ export async function readBody(request: Request, maxBytes: number, message: stri
   return new Uint8Array(Buffer.concat(chunks));
 }
 
+/** The multipart field "file" of an upload whose file may be up to `maxFileBytes`. */
+export async function readFileField(request: Request, maxFileBytes: number): Promise<FormDataEntryValue | null> {
+  // The file limit, plus room for the multipart wrapping.
+  const body = await readBody(request, maxFileBytes + 100 * 1024, "Files must be 1 MB or smaller");
+  const form = await new Response(body, { headers: request.headers }).formData().catch(() => {
+    throw new HttpError(400, "no_file", "Choose a file to upload");
+  });
+  return form.get("file");
+}
+
 export async function parseJson<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
   // Also keeps other sites' forms out: they cannot send this type without a CORS preflight.
   const type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();

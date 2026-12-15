@@ -7,8 +7,8 @@ import { docxToDoc } from "./docx";
 import { markdownToDoc } from "./markdown";
 import { txtToDoc } from "./txt";
 
-/** Checks an uploaded file and stores it as a new document owned by ownerId. Returns the new id. */
-export async function importUpload(db: Client, ownerId: string, entry: FormDataEntryValue | null): Promise<string> {
+/** Checks an uploaded file and converts it to editor content. Saves nothing. */
+export async function convertUpload(entry: FormDataEntryValue | null): Promise<{ title: string; content: DocNode }> {
   if (!(entry instanceof File)) throw new HttpError(400, "no_file", "Choose a file to upload");
 
   const extension = extensionOf(entry.name);
@@ -18,11 +18,15 @@ export async function importUpload(db: Client, ownerId: string, entry: FormDataE
   if (entry.size === 0) throw new HttpError(400, "empty_file", "This file is empty");
   if (entry.size > MAX_UPLOAD_BYTES) throw new HttpError(413, "too_large", "Files must be 1 MB or smaller");
 
-  const content = await toContent(extension, entry);
-  return createDocument(db, { ownerId, title: titleOf(entry.name, extension), content });
+  return { title: titleOf(entry.name, extension), content: await toContent(extension, entry) };
 }
 
-function extensionOf(name: string): string {
+/** Stores an uploaded file as a new document owned by ownerId. Returns the new id. */
+export async function importUpload(db: Client, ownerId: string, entry: FormDataEntryValue | null): Promise<string> {
+  return createDocument(db, { ownerId, ...(await convertUpload(entry)) });
+}
+
+export function extensionOf(name: string): string {
   const dot = name.lastIndexOf(".");
   return dot < 0 ? "" : name.slice(dot).toLowerCase();
 }
