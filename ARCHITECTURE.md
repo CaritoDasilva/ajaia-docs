@@ -34,7 +34,7 @@ SOLID, honestly: single responsibility holds (small modules, thin routes). The d
 The server checks session, access, route ids, JSON type and size, content depth and attributes, and upload type, size and unzipped size. The browser repeats the file checks to fail early; the server never relies on it.
 
 ## Known limits
-- Front-end components are split by feature, not atomic: no shared Button or FilePicker, and file selection is repeated in three places. `DocumentEditor` and `Attachments` do too much. Next step: a shared FilePicker and an upload hook, with component tests.
+- Front-end components are split by feature, not atomic: no shared Button or FilePicker. File selection and checks are one utility (`pickFile`), but each place still draws its own input. `DocumentEditor` and `Attachments` do too much. Next step: a shared FilePicker component and an upload hook, with component tests.
 - Attachment type is judged by extension; contents are not inspected. No per-user quota.
 - Keyboard focus can be lost after sharing or switching user.
 - On mobile, edits made while a save is in flight may be lost if the tab is closed.

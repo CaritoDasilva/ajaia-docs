@@ -4,7 +4,7 @@ import type { DocumentDetail, User } from "@/lib/contracts";
 import { api, ApiClientError } from "@/components/api-client";
 import { useToast } from "@/components/toast/ToastProvider";
 import { useMounted } from "@/components/use-mounted";
-import { fileProblem } from "@/lib/check-file";
+import { pickFile } from "@/lib/check-file";
 import { ATTACHMENT_EXTENSIONS, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS, type Attachment } from "@/lib/contracts";
 import styles from "./editor.module.css";
 
@@ -51,12 +51,6 @@ export function Attachments({ documentId, role }: { documentId: string; role: Do
 
   async function attach(file: File) {
     if (sending.current) return;
-    const problem = fileProblem(file, ATTACHMENT_EXTENSIONS, MAX_ATTACHMENT_BYTES);
-    if (problem) {
-      toast.error(problem);
-      if (inputRef.current) inputRef.current.value = "";
-      return;
-    }
     sending.current = true;
     setUploading(true);
     try {
@@ -105,9 +99,9 @@ export function Attachments({ documentId, role }: { documentId: string; role: Do
         hidden
         accept={ATTACHMENT_EXTENSIONS.join(",")}
         onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          if (file) void attach(file);
+          const { file, problem } = pickFile(event.target, ATTACHMENT_EXTENSIONS, MAX_ATTACHMENT_BYTES);
+          if (problem) toast.error(problem);
+          else if (file) void attach(file);
         }}
       />
       <button type="button" aria-describedby={limitsId} disabled={uploading} onClick={() => inputRef.current?.click()}>

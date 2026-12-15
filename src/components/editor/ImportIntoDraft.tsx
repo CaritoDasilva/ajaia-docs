@@ -2,7 +2,7 @@
 import type { Editor } from "@tiptap/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { MAX_UPLOAD_BYTES, UPLOAD_EXTENSIONS, type DocNode } from "@/lib/contracts";
-import { fileProblem } from "@/lib/check-file";
+import { pickFile } from "@/lib/check-file";
 import { api, ApiClientError } from "@/components/api-client";
 import { useToast } from "@/components/toast/ToastProvider";
 import { useMounted } from "@/components/use-mounted";
@@ -29,12 +29,6 @@ export function ImportIntoDraft({ editor, disabled }: { editor: Editor; disabled
 
   async function add(file: File) {
     if (sending.current || blocked.current) return;
-    const problem = fileProblem(file, UPLOAD_EXTENSIONS, MAX_UPLOAD_BYTES);
-    if (problem) {
-      toast.error(problem);
-      if (inputRef.current) inputRef.current.value = "";
-      return;
-    }
     sending.current = true;
     setBusy(true);
     try {
@@ -72,9 +66,9 @@ export function ImportIntoDraft({ editor, disabled }: { editor: Editor; disabled
         hidden
         accept={UPLOAD_EXTENSIONS.join(",")}
         onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = ""; // the same file can be chosen again
-          if (file) void add(file);
+          const { file, problem } = pickFile(event.target, UPLOAD_EXTENSIONS, MAX_UPLOAD_BYTES);
+          if (problem) toast.error(problem);
+          else if (file) void add(file);
         }}
       />
       <button type="button" aria-describedby={limitsId} disabled={disabled || busy} onClick={() => inputRef.current?.click()}>

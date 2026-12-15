@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileProblem } from "../../src/lib/check-file";
+import { fileProblem, pickFile } from "../../src/lib/check-file";
 import { routeIds } from "../../src/lib/params";
 
 describe("routeIds", () => {
@@ -27,5 +27,27 @@ describe("fileProblem", () => {
     [{ name: "a.txt", size: 101 }, "Files must be 1 MB or smaller"],
   ])("explains why %j is refused", (file, problem) => {
     expect(fileProblem(file, types, 100)).toBe(problem);
+  });
+});
+
+describe("pickFile", () => {
+  const input = (...files: { name: string; size: number }[]) => ({ files, value: "C:\\fakepath" });
+
+  it("returns an allowed file and clears the input", () => {
+    const chosen = input({ name: "a.txt", size: 1 });
+    expect(pickFile(chosen, [".txt"], 100)).toEqual({ file: { name: "a.txt", size: 1 }, problem: null });
+    expect(chosen.value).toBe("");
+  });
+
+  it("returns only the reason for a refused file", () => {
+    expect(pickFile(input({ name: "a.exe", size: 1 }), [".txt"], 100)).toEqual({
+      file: null,
+      problem: "Only .txt files are allowed",
+    });
+  });
+
+  it("returns nothing when the picker was cancelled", () => {
+    expect(pickFile(input(), [".txt"], 100)).toEqual({ file: null, problem: null });
+    expect(pickFile({ files: null, value: "" }, [".txt"], 100)).toEqual({ file: null, problem: null });
   });
 });
