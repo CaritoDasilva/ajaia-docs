@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { User } from "@/lib/contracts";
 import { api, ApiClientError } from "@/components/api-client";
+import { discardAllSavers, hasUnsaved } from "@/components/editor/autosaver";
 import { useToast } from "@/components/toast/ToastProvider";
 import styles from "./home.module.css";
 
@@ -18,12 +19,14 @@ export function UserSwitcher({
   const toast = useToast();
 
   async function choose(userId: string) {
+    if (hasUnsaved() && !window.confirm("You have unsaved changes that will be discarded. Switch anyway?")) return;
     setBusy(true);
     try {
       const body = await api<{ user: User }>("/api/session", {
         method: "POST",
         body: JSON.stringify({ userId }),
       });
+      discardAllSavers();
       onSwitch(body.user);
     } catch (e) {
       toast.error(e instanceof ApiClientError ? e.message : "Could not switch user. Try again.");

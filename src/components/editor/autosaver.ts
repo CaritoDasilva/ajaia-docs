@@ -76,6 +76,7 @@ export class Autosaver {
       const saved = await api<DocumentDetail>(this.url, { method: "PATCH", body, keepalive });
       this.accept(saved);
     } catch (error) {
+      if (this.stopped) return; // discarded while this request was on its way
       this.pending = { ...batch, ...(this.pending as Patch | null) }; // newer edits win
       this.dirtySince = Date.now();
       await this.fail(error as ApiClientError, batch);
@@ -198,4 +199,12 @@ export const peekSaver = (id: string) => savers.get(id);
 export function discardSaver(id: string) {
   savers.get(id)?.stop();
   savers.delete(id);
+}
+
+export const hasUnsaved = () => [...savers.values()].some((saver) => saver.dirty);
+
+/** For a change of user: nothing typed by the previous one may be shown to or sent as the next. */
+export function discardAllSavers() {
+  savers.forEach((saver) => saver.stop());
+  savers.clear();
 }

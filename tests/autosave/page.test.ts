@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Autosaver, discardSaver, openSaver, peekSaver } from "@/components/editor/autosaver";
+import { Autosaver, discardAllSavers, discardSaver, hasUnsaved, openSaver, peekSaver } from "@/components/editor/autosaver";
 import { detail, doc, fakeBrowser, fakeServer, offline, status, wait } from "./helpers";
 
 let server: ReturnType<typeof fakeServer>;
@@ -154,5 +154,42 @@ describe("one saver per document", () => {
     expect(server.calls).toHaveLength(0);
     expect(browser.warnsOnClose()).toBe(false);
     expect(() => discardSaver("never-opened")).not.toThrow();
+  });
+});
+
+describe("switching user", () => {
+  it("knows whether any document has unsaved changes", () => {
+    expect(hasUnsaved()).toBe(false);
+    openSaver("d1", detail());
+    const other = openSaver("d2", detail({ id: "d2" }));
+    expect(hasUnsaved()).toBe(false);
+    other.change({ title: "unsaved" });
+    expect(hasUnsaved()).toBe(true);
+    discardAllSavers();
+  });
+
+  it("stops and forgets every saver, so nothing is sent afterwards", async () => {
+    openSaver("d1", detail()).change({ title: "A" });
+    openSaver("d2", detail({ id: "d2" })).change({ title: "B" });
+    discardAllSavers();
+    browser.online();
+    await wait(60_000);
+    expect(peekSaver("d1")).toBeUndefined();
+    expect(peekSaver("d2")).toBeUndefined();
+    expect(hasUnsaved()).toBe(false);
+    expect(server.calls).toHaveLength(0);
+    expect(browser.warnsOnClose()).toBe(false);
+  });
+
+  it("stays stopped when a request that was already on its way fails", async () => {
+    const release = server.hold(offline);
+    const first = openSaver("d1", detail());
+    first.change({ title: "A" });
+    void first.flush();
+    discardAllSavers();
+    await release();
+    await wait(60_000);
+    expect(first.dirty).toBe(false);
+    expect(server.calls).toHaveLength(1);
   });
 });
