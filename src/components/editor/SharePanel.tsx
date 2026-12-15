@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { DocumentDetail, User } from "@/lib/contracts";
 import { api } from "@/components/api-client";
 import { ShareDialog } from "@/components/share/ShareDialog";
+import { ToastViewport, useToast } from "@/components/toast/ToastProvider";
 import styles from "./editor.module.css";
 
 type Props = {
@@ -14,7 +15,8 @@ type Props = {
 export function SharePanel({ detail, onSharedWith }: Props) {
   const [open, setOpen] = useState(false);
   const [users, setUsers] = useState<User[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null); // the list of people could not be loaded
+  const toast = useToast();
   const isOwner = detail.role === "owner";
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -35,10 +37,9 @@ export function SharePanel({ detail, onSharedWith }: Props) {
     api<DocumentDetail>(`/api/documents/${encodeURIComponent(detail.id)}`, { cache: "no-store" })
       .then((latest) => {
         onSharedWith(latest.sharedWith);
-        setError(null);
       })
-      .catch(() => setError("Could not refresh the list. Reload the page to see who has access."));
-  }, [detail.id, onSharedWith]);
+      .catch(() => toast.error("Could not refresh the list. Reload the page to see who has access."));
+  }, [detail.id, onSharedWith, toast]);
 
   if (!isOwner) return <p className={styles.sharedBy}>Shared by {detail.ownerName}</p>;
 
@@ -87,6 +88,7 @@ export function SharePanel({ detail, onSharedWith }: Props) {
             )}
           </>
         )}
+        <ToastViewport dialogOpen={open} />
       </dialog>
     </>
   );

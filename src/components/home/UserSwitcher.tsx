@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { User } from "@/lib/contracts";
 import { api, ApiClientError } from "@/components/api-client";
+import { useToast } from "@/components/toast/ToastProvider";
 import styles from "./home.module.css";
 
 export function UserSwitcher({
@@ -14,11 +15,10 @@ export function UserSwitcher({
   onSwitch: (user: User) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   async function choose(userId: string) {
     setBusy(true);
-    setError(null);
     try {
       const body = await api<{ user: User }>("/api/session", {
         method: "POST",
@@ -26,7 +26,7 @@ export function UserSwitcher({
       });
       onSwitch(body.user);
     } catch (e) {
-      setError(e instanceof ApiClientError ? e.message : "Could not switch user. Try again.");
+      toast.error(e instanceof ApiClientError ? e.message : "Could not switch user. Try again.");
     } finally {
       setBusy(false);
     }
@@ -54,7 +54,6 @@ export function UserSwitcher({
           ))}
         </select>
       </div>
-      {error && <p className="error" role="alert">{error}</p>}
     </section>
   );
 }

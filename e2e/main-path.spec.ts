@@ -18,6 +18,7 @@ test("write, reload, import, share and keep outsiders out", async ({ page }) => 
   await page.keyboard.type("Kept after reload");
   await page.getByLabel("Document title").fill(title);
   await page.getByRole("button", { name: "Save", exact: true }).click(); // commits the title and sends at once
+  await expect(page.getByText("Document saved")).toBeVisible();
   await expect(page.getByRole("status").getByText("Saved", { exact: true })).toBeVisible();
   const url = page.url();
   await page.reload();
@@ -26,6 +27,10 @@ test("write, reload, import, share and keep outsiders out", async ({ page }) => 
   await page.getByRole("button", { name: "Share", exact: true }).click();
   await page.getByRole("button", { name: "Give access" }).first().click(); // Bruno: listed first by name
   await expect(page.getByRole("button", { name: "Remove access" })).toBeVisible();
+  const dialog = page.getByRole("dialog"); // the toast has to be usable while the modal dialog is open
+  await expect(dialog.getByText("Access given to Bruno")).toBeVisible();
+  await dialog.getByRole("button", { name: "Dismiss" }).click();
+  await expect(page.getByText("Access given to Bruno")).toHaveCount(0);
 
   await page.goto("/");
   await page.locator('input[type="file"]').setInputFiles({
@@ -33,6 +38,7 @@ test("write, reload, import, share and keep outsiders out", async ({ page }) => 
     mimeType: "text/markdown",
     buffer: Buffer.from("## Imported heading\n\n- one\n- two\n"),
   });
+  await expect(page.getByText("File imported")).toBeVisible();
   await expect(page.getByLabel("Document text").locator("h2")).toHaveText("Imported heading");
 
   await signInAs(page, "Bruno");

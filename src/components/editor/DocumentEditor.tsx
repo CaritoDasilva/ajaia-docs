@@ -2,6 +2,7 @@
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { EMPTY_DOC, type DocNode, type DocumentDetail } from "@/lib/contracts";
+import { useToast } from "@/components/toast/ToastProvider";
 import { editorExtensions } from "@/lib/editor/extensions";
 import { openSaver } from "./autosaver";
 import { ConflictNotice } from "./ConflictNotice";
@@ -55,16 +56,37 @@ export function DocumentEditor({ detail, onReload, barStart, barEnd }: Props) {
     };
   }, [saver]);
 
-  // Changes save on their own. The button and Ctrl/Cmd+S send them right away.
+  // Changes save on their own. The button and Ctrl/Cmd+S send them right away and report the result.
+  const toast = useToast();
+  const stopReport = useRef(() => {});
   function saveNow() {
+    if (unreadable) return;
+    const before = saver.getState();
     commitTitle();
     void saver.flush();
+    stopReport.current();
+    let unsubscribe = () => {};
+    // flush() returns at once while another save is running, so watch the state for the outcome.
+    const report = () => {
+      const state = saver.getState();
+      if (state.status === "saved" && !saver.dirty) toast.success("Document saved");
+      else if (state.status === "error" && state !== before) toast.error(`Could not save. ${state.problem}`);
+      else if (state.status !== "conflict") return; // still saving; a conflict has its own notice
+      unsubscribe();
+    };
+    unsubscribe = saver.subscribe(report);
+    stopReport.current = unsubscribe;
+    report();
   }
+  const saveShortcut = useRef(saveNow);
+  useEffect(() => {
+    saveShortcut.current = saveNow;
+  });
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
       event.preventDefault(); // not the browser's "save page"
-      leave.current();
+      saveShortcut.current();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

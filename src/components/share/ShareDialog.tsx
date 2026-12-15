@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { User } from "@/lib/contracts";
 import { api, ApiClientError } from "@/components/api-client";
+import { useToast } from "@/components/toast/ToastProvider";
 import styles from "./share.module.css";
 
 export type ShareDialogProps = {
@@ -13,18 +14,18 @@ export type ShareDialogProps = {
 
 export function ShareDialog({ documentId, users, sharedWith, onChange }: ShareDialogProps) {
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const sharedIds = new Set(sharedWith.map((user) => user.id));
 
   async function changeAccess(user: User, grant: boolean) {
     setBusyUserId(user.id);
-    setError(null);
     try {
       const url = `/api/documents/${encodeURIComponent(documentId)}/shares/${encodeURIComponent(user.id)}`;
       await api<void>(url, { method: grant ? "PUT" : "DELETE" });
+      toast.success(grant ? `Access given to ${user.name}` : `Access removed for ${user.name}`);
       onChange();
     } catch (e) {
-      setError(
+      toast.error(
         e instanceof ApiClientError
           ? e.message
           : grant
@@ -73,7 +74,6 @@ export function ShareDialog({ documentId, users, sharedWith, onChange }: ShareDi
           })}
         </ul>
       )}
-      {error && <p className="error" role="alert">{error}</p>}
     </div>
   );
 }

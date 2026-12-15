@@ -1,0 +1,9 @@
+.viewport { position: fixed; left: 50%; bottom: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; width: calc(100% - 24px); max-width: 420px; transform: translateX(-50%); pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 14px; background: #fff; border: 1px solid #e6ebf4; border-left: 4px solid; border-radius: 12px; box-shadow: 0 12px 32px rgba(11, 18, 38, .14); color: #0b1226; font: 500 14px/1.5 Inter, system-ui, sans-serif; overflow-wrap: anywhere; pointer-events: auto; }
+.success { border-left-color: #157347; }
+.error { border-left-color: #b42318; }
+.icon { flex: none; }
+.success .icon { color: #157347; }
+.error .icon { color: #b42318; }
+.text { flex: 1; min-width: 0; }
+.dismiss { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; color: #55607a; }

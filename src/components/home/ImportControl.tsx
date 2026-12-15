@@ -2,6 +2,7 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiClientError } from "@/components/api-client";
+import { useToast } from "@/components/toast/ToastProvider";
 import styles from "./home.module.css";
 
 /** The home actions: the upload control, the buttons passed as children, and the upload limits. */
@@ -11,18 +12,18 @@ export function ImportControl({ children }: { children?: ReactNode }) {
   const limitsId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   async function upload(file: File) {
     setBusy(true);
-    setError(null);
     try {
       const form = new FormData();
       form.append("file", file);
       const { id } = await api<{ id: string }>("/api/import", { method: "POST", body: form });
+      toast.success("File imported");
       router.push(`/documents/${id}`);
     } catch (e) {
-      setError(e instanceof ApiClientError ? e.message : "Could not import this file. Try again.");
+      toast.error(e instanceof ApiClientError ? e.message : "Could not import this file. Try again.");
       setBusy(false);
     } finally {
       // Clear the picker so the same file can be chosen again after an error.
@@ -57,7 +58,6 @@ export function ImportControl({ children }: { children?: ReactNode }) {
         Supported types: .txt, .md and .docx. Maximum size 1 MB. Images and tables are not kept.
       </p>
       {busy && <p className={styles.limits} role="status">Importing…</p>}
-      {error && <p className="error" role="alert">{error}</p>}
     </div>
   );
 }
