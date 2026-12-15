@@ -1,6 +1,6 @@
 # ADR-001: Store attachment bytes in the database
 
-**Status:** Proposed (implemented; the owner has not reviewed the choice)
+**Status:** Accepted
 **Date:** 2026-12-14
 **Deciders:** Carolina Da Silva Hernández
 
